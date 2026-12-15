@@ -2420,7 +2420,27 @@
       document.body.appendChild(overlay);
     }
 
-    function shareScoreImage() {
+    async function uploadScoreImage(blob) {
+      const response = await fetch('/api/upload-score', {
+        method: 'POST',
+        headers: { 'Content-Type': 'image/png' },
+        body: blob
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Could not upload the score image.');
+      }
+
+      const result = await response.json();
+      if (!result.url) {
+        throw new Error('The score image upload returned no public URL.');
+      }
+
+      return result.url;
+    }
+
+    async function shareScoreImage() {
       const shareText = buildChallengeText();
       if (!shareText) {
         showToast('No completed score is available.', 'error');
@@ -2432,22 +2452,32 @@
         return;
       }
 
-      const publicAppUrl = 'https://meditypeclick.borderlesstechnology.org/';
-      const facebookShareUrl =
-        'https://www.facebook.com/sharer/sharer.php?u=' +
-        encodeURIComponent(publicAppUrl) +
-        '&quote=' +
-        encodeURIComponent(shareText);
-      const facebookWindow = window.open('', '_blank');
+      try {
+        const blob = await createScoreImageBlob();
+        const publicImageUrl = await uploadScoreImage(blob);
+        const sharePageUrl = new URL('/api/share-score', 'https://meditypeclick.borderlesstechnology.org/');
+        sharePageUrl.searchParams.set('image', publicImageUrl);
+        sharePageUrl.searchParams.set('score', shareText);
+        sharePageUrl.searchParams.set('title', 'MediType & Click Score');
 
-      if (!facebookWindow) {
-        showToast('Allow pop-ups to open Facebook sharing.', 'error');
-        return;
+        const facebookShareUrl =
+          'https://www.facebook.com/sharer/sharer.php?u=' +
+          encodeURIComponent(sharePageUrl.toString()) +
+          '&quote=' +
+          encodeURIComponent(shareText);
+        const facebookWindow = window.open('', '_blank');
+
+        if (!facebookWindow) {
+          showToast('Allow pop-ups to open Facebook sharing.', 'error');
+          return;
+        }
+
+        facebookWindow.opener = null;
+        facebookWindow.location.href = facebookShareUrl;
+        showToast('Facebook share opened.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Could not share the score image.', 'error');
       }
-
-      facebookWindow.opener = null;
-      facebookWindow.location.href = facebookShareUrl;
-      showToast('Facebook share opened.', 'success');
     }
 
     function buildChallengeText() {

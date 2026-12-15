@@ -38,7 +38,7 @@ Local staff ID & XP tracking (localStorage), detailed post-round analytics (CPM,
 
 Score Sharing
 
-After each arcade round, users can open Facebook's share dialog in a new tab with the score text and public app link, generate/download a score image, or copy challenge text.
+After each arcade round, users can upload the generated score image to Vercel Blob, open Facebook's share dialog in a new tab, and share a public page with the score image preview.
 
 Challenge Score Cards
 
@@ -52,6 +52,10 @@ Project Structure
 
 .
 ├── index.html   # Main web application
+├── api/
+│   ├── upload-score.js # Upload generated score PNGs to Vercel Blob
+│   └── share-score.js  # Render Facebook Open Graph metadata
+├── package.json # Vercel Blob SDK dependency
 ├── data/
 │   ├── who-icd10-2019.js       # Complete WHO ICD-10 2019 leaf-code catalog
 │   ├── clinical-training.js    # Curated clinical terms, sentences, and base Myanmar terms
@@ -68,11 +72,17 @@ No build tools, package managers, or backend servers are required. Keep the `dat
 
 Deploy on Vercel
 
-Push index.html, the data folder, LICENSE, and README.md to a public GitHub repository (or run npx vercel --prod directly inside the folder).
+Push the repository to GitHub or run `npx vercel --prod` inside the project folder.
 
 Import the repository in Vercel with Framework Preset set to Other and leave the build command and output directory blank.
 
 Attach your custom domain under Project Settings → Domains.
+
+Configure Vercel Blob
+
+In the Vercel project, open **Storage → Create Database → Blob**, create a public Blob store, and connect it to the project.
+
+Vercel adds the Blob connection variables to the project. Redeploy after connecting the store. The upload endpoint in `api/upload-score.js` uses the server-side connection and returns a public PNG URL.
 
 License & Attribution
 
