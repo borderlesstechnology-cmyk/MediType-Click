@@ -42,7 +42,8 @@ Project Structure
 ├── index.html   # Main web application
 ├── data/
 │   ├── who-icd10-2019.js       # Complete WHO ICD-10 2019 leaf-code catalog
-│   └── clinical-training.js    # Curated clinical terms, sentences, and Myanmar terms
+│   ├── clinical-training.js    # Curated clinical terms, sentences, and Myanmar terms
+│   └── myanmar-clinical-expanded.js # 441 additional Myanmar clinical terms
 ├── LICENSE      # MIT License (Copyright (c) 2026 Borderless Technology)
 └── README.md    # Project documentation
 

@@ -295,7 +295,6 @@ window.MYANMAR_CLINICAL_DATABASE = [
   { text: 'လက်ခြေတုန်ခြင်း', sub: 'Tremor', tier: 2 },
   { text: 'လေဖြတ်ခြင်း', sub: 'Stroke', tier: 1 },
   { text: 'နှလုံးသွေးကြောပိတ်ခြင်း', sub: 'Myocardial infarction', tier: 3 },
-  { text: 'အဆုတ်ရောင်ရောဂါ', sub: 'Pneumonia', tier: 2 },
   { text: 'တီဘီရောဂါ', sub: 'Tuberculosis', tier: 2 },
   { text: 'အသည်းရောင်အသားဝါ', sub: 'Hepatitis', tier: 2 },
   { text: 'အသည်းပျက်စီးခြင်း', sub: 'Liver failure', tier: 3 },
