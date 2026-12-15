@@ -2420,44 +2420,34 @@
       document.body.appendChild(overlay);
     }
 
-    async function shareScoreImage() {
+    function shareScoreImage() {
       const shareText = buildChallengeText();
       if (!shareText) {
         showToast('No completed score is available.', 'error');
         return;
       }
 
-      if (!navigator.share) {
-        if (/Electron|VSCode/i.test(navigator.userAgent)) {
-          showVsCodeShareCloseOnly();
-        } else {
-          showToast('Native sharing is unavailable in this browser.', 'error');
-        }
+      if (/Electron|VSCode/i.test(navigator.userAgent)) {
+        showVsCodeShareCloseOnly();
         return;
       }
 
-      try {
-        const blob = await createScoreImageBlob();
-        const file = new File([blob], scoreImageFileName(), { type: 'image/png' });
-        const shareData = {
-          title: 'MediType & Click Score',
-          text: shareText,
-          url: 'https://borderlesstechnology-cmyk.github.io/MediType-Click/',
-          files: [file]
-        };
+      const publicAppUrl = 'https://borderlesstechnology-cmyk.github.io/MediType-Click/';
+      const facebookShareUrl =
+        'https://www.facebook.com/sharer/sharer.php?u=' +
+        encodeURIComponent(publicAppUrl) +
+        '&quote=' +
+        encodeURIComponent(shareText);
+      const facebookWindow = window.open('', '_blank');
 
-        if (navigator.canShare && !navigator.canShare(shareData)) {
-          showToast('This browser cannot share score images.', 'error');
-          return;
-        }
-
-        await navigator.share(shareData);
-        showToast('Score image shared.', 'success');
-      } catch (error) {
-        if (error.name !== 'AbortError') {
-          showToast(error.message || 'Could not share the score image.', 'error');
-        }
+      if (!facebookWindow) {
+        showToast('Allow pop-ups to open Facebook sharing.', 'error');
+        return;
       }
+
+      facebookWindow.opener = null;
+      facebookWindow.location.href = facebookShareUrl;
+      showToast('Facebook share opened.', 'success');
     }
 
     function buildChallengeText() {
