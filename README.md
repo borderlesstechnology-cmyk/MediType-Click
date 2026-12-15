@@ -54,7 +54,9 @@ Project Structure
 ├── index.html   # Main web application
 ├── api/
 │   ├── upload-score.js # Upload generated score PNGs to Vercel Blob
-│   └── share-score.js  # Render Facebook Open Graph metadata
+│   ├── share-score.js  # Render Facebook Open Graph metadata
+│   └── cleanup-scores.js # Delete score PNGs older than seven days
+├── vercel.json # Weekly score cleanup schedule
 ├── package.json # Vercel Blob SDK dependency
 ├── data/
 │   ├── who-icd10-2019.js       # Complete WHO ICD-10 2019 leaf-code catalog
@@ -83,6 +85,12 @@ Configure Vercel Blob
 In the Vercel project, open **Storage → Create Database → Blob**, create a public Blob store, and connect it to the project.
 
 Vercel adds the Blob connection variables to the project. Redeploy after connecting the store. The upload endpoint in `api/upload-score.js` uses the server-side connection and returns a public PNG URL.
+
+Configure automatic score cleanup
+
+Add a `CRON_SECRET` environment variable to the Vercel project for the Production environment. Use a random string with at least 16 characters.
+
+The `vercel.json` cron runs `/api/cleanup-scores` every Sunday at 00:00 UTC. The endpoint deletes score PNGs older than seven days. New PNGs also receive a seven-day Blob TTL, so Vercel can remove them automatically even before the weekly cleanup runs.
 
 License & Attribution
 

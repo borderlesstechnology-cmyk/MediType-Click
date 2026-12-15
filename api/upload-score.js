@@ -33,7 +33,8 @@ module.exports = async function handler(req, res) {
       Buffer.concat(chunks),
       {
         access: 'public',
-        contentType: 'image/png'
+        contentType: 'image/png',
+        ttlDays: 7
       }
     );
 
