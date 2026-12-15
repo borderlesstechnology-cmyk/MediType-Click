@@ -38,7 +38,7 @@ Local staff ID & XP tracking (localStorage), detailed post-round analytics (CPM,
 
 Score Sharing
 
-After each arcade round, users can generate a score image, share it through the device's native share menu, or download it directly.
+After each arcade round, users can generate a score image, share it with the public app link through the device's native share menu, or download it directly.
 
 Challenge Score Cards
 
