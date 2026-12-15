@@ -2403,28 +2403,60 @@
       }
     }
 
-    function shareScoreImage() {
+    function showVsCodeShareCloseOnly() {
+      const existing = document.getElementById('vscode-share-close-only');
+      if (existing) existing.remove();
+
+      const overlay = document.createElement('div');
+      overlay.id = 'vscode-share-close-only';
+      overlay.className = 'fixed inset-0 z-[60] flex items-start justify-end p-5 bg-slate-950/35';
+      overlay.innerHTML = `
+        <button type="button" aria-label="Close" class="w-10 h-10 rounded-full bg-slate-900 text-white text-2xl leading-none hover:bg-slate-700">×</button>
+      `;
+      overlay.querySelector('button').addEventListener('click', () => overlay.remove());
+      overlay.addEventListener('click', event => {
+        if (event.target === overlay) overlay.remove();
+      });
+      document.body.appendChild(overlay);
+    }
+
+    async function shareScoreImage() {
       const shareText = buildChallengeText();
       if (!shareText) {
         showToast('No completed score is available.', 'error');
         return;
       }
 
-      const facebookShareUrl =
-        'https://www.facebook.com/sharer/sharer.php?u=' +
-        encodeURIComponent(window.location.href) +
-        '&quote=' +
-        encodeURIComponent(shareText);
-      const facebookWindow = window.open('', '_blank');
-
-      if (!facebookWindow) {
-        showToast('Allow pop-ups to open Facebook sharing.', 'error');
+      if (!navigator.share) {
+        if (/Electron|VSCode/i.test(navigator.userAgent)) {
+          showVsCodeShareCloseOnly();
+        } else {
+          showToast('Native sharing is unavailable in this browser.', 'error');
+        }
         return;
       }
 
-      facebookWindow.opener = null;
-      facebookWindow.location.href = facebookShareUrl;
-      showToast('Facebook share opened.', 'success');
+      try {
+        const blob = await createScoreImageBlob();
+        const file = new File([blob], scoreImageFileName(), { type: 'image/png' });
+        const shareData = {
+          title: 'MediType & Click Score',
+          text: shareText,
+          files: [file]
+        };
+
+        if (navigator.canShare && !navigator.canShare(shareData)) {
+          showToast('This browser cannot share score images.', 'error');
+          return;
+        }
+
+        await navigator.share(shareData);
+        showToast('Score image shared.', 'success');
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          showToast(error.message || 'Could not share the score image.', 'error');
+        }
+      }
     }
 
     function buildChallengeText() {
