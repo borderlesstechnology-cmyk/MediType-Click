@@ -527,13 +527,13 @@
 
             <div>
               <h3 class="text-base font-extrabold text-slate-900">Ambulance Dispatch Sprint</h3>
-              <p class="text-xs text-slate-500">Type urgent ICD-10 codes & clinical orders before the 60s dispatch clock expires!</p>
+              <p class="text-xs text-slate-500">Type urgent ICD-10 codes & clinical orders to reach the hospital before the rival ambulance!</p>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-3 font-mono text-sm">
             <div class="bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
-              Time: <span id="sp-timer" class="font-extrabold text-rose-600">60s</span>
+              Race Time: <span id="sp-timer" class="font-extrabold text-rose-600">0s</span>
             </div>
             <div class="bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
               Speed: <span id="sp-cpm" class="font-extrabold text-teal-700">0</span> <span class="text-xs text-slate-500">CPM</span>
@@ -2317,11 +2317,10 @@
         toggleGameStartStopButtons('sprint', true);
         spState.timerInt = setInterval(() => {
           if (!spState.running) return;
-          spState.timeLeft--;
-          document.getElementById('sp-timer').textContent = `${spState.timeLeft}s`;
+          spState.elapsedSec++;
+          document.getElementById('sp-timer').textContent = `${spState.elapsedSec}s`;
           const elapsedMin = Math.max(0.02, (performance.now() - spState.startTime) / 60000);
           document.getElementById('sp-cpm').textContent = Math.round(spState.charsCorrect / elapsedMin);
-          if (spState.timeLeft <= 0) finishSprintSession('Round Complete');
         }, 1000);
         if (spState.rivalStarted) {
           spState.rivalInt = setInterval(() => {
@@ -3374,7 +3373,7 @@
       clearedCount: 0,
       clearedItems: [],
       missedKeys: {},
-      timeLeft: 60,
+      elapsedSec: 0,
       startTime: 0,
       charsCorrect: 0,
       charsTotal: 0,
@@ -3392,7 +3391,7 @@
       document.getElementById('sp-player-car').style.left = '0%';
       document.getElementById('sp-cpm').textContent = '0';
       document.getElementById('sp-score').textContent = '0';
-      document.getElementById('sp-timer').textContent = '60s';
+      document.getElementById('sp-timer').textContent = '0s';
       document.getElementById('sp-streak-tag').textContent = 'STREAK: 0';
       document.getElementById('sp-level-badge').textContent = 'Level 1';
       document.getElementById('sp-mult-badge').textContent = '1.0x';
@@ -3413,7 +3412,7 @@
         clearedCount: 0,
         clearedItems: [],
         missedKeys: {},
-        timeLeft: 60,
+        elapsedSec: 0,
         startTime: 0,
         charsCorrect: 0,
         charsTotal: 0,
@@ -3442,15 +3441,12 @@
 
       spState.timerInt = setInterval(() => {
         if (!spState.running) return;
-        spState.timeLeft--;
-        document.getElementById('sp-timer').textContent = `${spState.timeLeft}s`;
+        spState.elapsedSec++;
+        document.getElementById('sp-timer').textContent = `${spState.elapsedSec}s`;
 
         const elapsedMin = Math.max(0.02, (performance.now() - spState.startTime) / 60000);
         document.getElementById('sp-cpm').textContent = Math.round(spState.charsCorrect / elapsedMin);
 
-        if (spState.timeLeft <= 0) {
-          finishSprintSession('Round Complete');
-        }
       }, 1000);
 
       const inp = document.getElementById('sp-input-box');
@@ -3518,6 +3514,9 @@
           spState.rivalArrivalTime = elapsedSec;
           document.getElementById('sp-rival-status').textContent =
             `Rival reached destination — ${spState.playerArrivalTime === null ? 'Rival won' : getSprintRaceOutcome()}`;
+          if (spState.playerArrivalTime === null) {
+            finishSprintSession('Round Complete');
+          }
         }
       }, 250);
     }
