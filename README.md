@@ -14,9 +14,9 @@ Point & Chart Defense: Combine single-click and double-click target locking with
 
 Ambulance Dispatch Sprint: Race head-to-head against a Rival Ambulance across 5-term clinical dispatch legs calibrated to Intern, Nurse, or Specialist speed.
 
-WHO ICD-10 & Clinical Reference Browser: Search the complete WHO ICD-10 Version 2019 classification (10,673 leaf codes), plus expanded common clinical terms, sentences, and Myanmar Unicode terms.
+WHO ICD-10 & Clinical Reference Browser: Search the complete WHO ICD-10 Version 2019 classification (10,673 leaf codes), plus expanded common clinical terms, sentences, and 500 Myanmar Unicode terms.
 
-English Board Lab
+English Keyboard Lab
 
 Structured clinical lessons covering home-row foundations, vital signs, pharmacology dosages, ICD-10 codes, medical abbreviations, and clinical progress sentences with live opposite-hand Shift guidance.
 
@@ -38,11 +38,11 @@ Local staff ID & XP tracking (localStorage), detailed post-round analytics (CPM,
 
 Score Sharing
 
-After each arcade round, users can share a generated score image through the device's native share menu or save the image directly.
+After each arcade round, users can generate a score image, share it through the device's native share menu, or download it directly.
 
 Challenge Score Cards
 
-Players can enter a display nickname, copy challenge text, and generate a score card showing WPM, accuracy, and Rival Ambulance outcome.
+Players can enter a display nickname, copy challenge text, and generate a score card showing their score, WPM, accuracy, streak, level, and Rival Ambulance outcome.
 
 Progress Backup / Transfer
 
@@ -54,8 +54,8 @@ Project Structure
 ├── index.html   # Main web application
 ├── data/
 │   ├── who-icd10-2019.js       # Complete WHO ICD-10 2019 leaf-code catalog
-│   ├── clinical-training.js    # Curated clinical terms, sentences, and Myanmar terms
-│   └── myanmar-clinical-expanded.js # 441 additional Myanmar clinical terms
+│   ├── clinical-training.js    # Curated clinical terms, sentences, and base Myanmar terms
+│   └── myanmar-clinical-expanded.js # Additional Myanmar clinical terms
 ├── LICENSE      # MIT License (Copyright (c) 2026 Borderless Technology)
 └── README.md    # Project documentation
 
