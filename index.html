@@ -1,3 +1,9 @@
+<!--
+  MediType & Click — Clinical Typing & ICD-10 Arcade
+  Copyright (c) 2026 Borderless Technology
+  Released under the MIT License — Free to use, share, modify, and redistribute
+  with attribution to Borderless Technology.
+-->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -266,19 +272,19 @@
 
     <!-- Primary 4-Tab Navigation Bar -->
     <nav class="app-shell-container max-w-7xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto border-t border-slate-100">
-      <button onclick="switchTab('arcade')" id="tab-arcade" class="nav-tab px-4 py-3 text-sm font-bold border-b-2 border-teal-600 text-teal-700 whitespace-nowrap flex items-center gap-2">
+      <button onclick="switchTab('arcade')" id="tab-arcade" class="nav-tab px-6 py-4 text-xl font-bold border-b-2 border-teal-600 text-teal-700 whitespace-nowrap flex items-center gap-2">
         <span>🎮</span>
         <span data-i18n="navArcade">Typing Tutor Arcade</span>
       </button>
-      <button onclick="switchTab('typing')" id="tab-typing" class="nav-tab px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-2">
+      <button onclick="switchTab('typing')" id="tab-typing" class="nav-tab px-6 py-4 text-xl font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-2">
         <span>⌨️</span>
         <span data-i18n="navTyping">Myanmar Keyboard Lab</span>
       </button>
-      <button onclick="switchTab('english')" id="tab-english" class="nav-tab px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-2">
+      <button onclick="switchTab('english')" id="tab-english" class="nav-tab px-6 py-4 text-xl font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-2">
         <span>🔤</span>
-        <span data-i18n="navEnglish">English Board Lab</span>
+        <span data-i18n="navEnglish">English Keyboard Lab</span>
       </button>
-      <button onclick="switchTab('mouse')" id="tab-mouse" class="nav-tab px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-2">
+      <button onclick="switchTab('mouse')" id="tab-mouse" class="nav-tab px-6 py-4 text-xl font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-2">
         <span>🖱️</span>
         <span data-i18n="navMouse">Mouse Precision Drills</span>
       </button>
@@ -564,6 +570,16 @@
               <span class="text-2xl transform -scale-x-100 inline-block">🚑</span>
             </div>
             <span class="ml-auto text-lg opacity-80">🏨</span>
+          </div>
+
+          <!-- Lane 2: Rival Clinic Ambulance (Starts on first typed character) -->
+          <div class="relative h-12 bg-rose-950/40 rounded-xl border border-rose-500/50 flex items-center px-3">
+            <div class="absolute inset-x-4 border-b-2 border-dashed border-rose-400/40"></div>
+            <div id="sp-rival-car" class="relative z-10 flex items-center gap-1.5 transition-all duration-150" style="left: 0%;">
+              <span class="px-2 py-0.5 rounded bg-rose-500 text-white font-mono text-[10px] font-bold shadow">RIVAL CLINIC</span>
+              <span class="text-2xl transform -scale-x-100 inline-block">🚑</span>
+            </div>
+            <span id="sp-rival-status" class="ml-auto text-[10px] font-mono font-bold text-rose-300 uppercase">Rival: Waiting</span>
           </div>
         </div>
 
@@ -1195,7 +1211,7 @@
         exportCsv: "Export CSV",
         navArcade: "Typing Tutor Arcade",
         navTyping: "Myanmar Keyboard Lab",
-        navEnglish: "English Board Lab",
+        navEnglish: "English Keyboard Lab",
         navMouse: "Mouse Precision Drills",
         game1Title: "1. MedDrop Capsules",
         game2Title: "2. Point & Chart Defense",
@@ -1952,6 +1968,7 @@
       toggleGameStartStopButtons('defense', false);
 
       if (spState.timerInt) clearInterval(spState.timerInt);
+      if (spState.rivalInt) clearInterval(spState.rivalInt);
       spState.running = false;
       toggleGameStartStopButtons('sprint', false);
     }
@@ -2785,7 +2802,12 @@
       startTime: 0,
       charsCorrect: 0,
       charsTotal: 0,
-      timerInt: null
+      timerInt: null,
+      playerPosition: 0,
+      rivalPosition: 0,
+      rivalStarted: false,
+      rivalStartTime: 0,
+      rivalInt: null
     };
 
     function prepareSprintTrack() {
@@ -2798,6 +2820,8 @@
       document.getElementById('sp-mult-badge').textContent = '1.0x';
       document.getElementById('sp-level-bar').style.width = '0%';
       document.getElementById('sp-level-prog').textContent = '0';
+      document.getElementById('sp-rival-car').style.left = '0%';
+      document.getElementById('sp-rival-status').textContent = 'Rival: Waiting';
 
       const list = [];
       for (let i = 0; i < 6; i++) list.push(getPromptForLevel(1));
@@ -2815,7 +2839,12 @@
         startTime: 0,
         charsCorrect: 0,
         charsTotal: 0,
-        timerInt: null
+        timerInt: null,
+        playerPosition: 0,
+        rivalPosition: 0,
+        rivalStarted: false,
+        rivalStartTime: 0,
+        rivalInt: null
       };
 
       const inp = document.getElementById('sp-input-box');
@@ -2888,6 +2917,22 @@
       }
     }
 
+    function startRivalAmbulance() {
+      if (spState.rivalStarted) return;
+      spState.rivalStarted = true;
+      spState.rivalStartTime = performance.now();
+      document.getElementById('sp-rival-status').textContent = 'Rival: On Route';
+
+      spState.rivalInt = setInterval(() => {
+        if (!spState.running || !spState.rivalStarted) return;
+        const elapsedSec = (performance.now() - spState.rivalStartTime) / 1000;
+        spState.rivalPosition = Math.min(92, elapsedSec * 1.2);
+        document.getElementById('sp-rival-car').style.left = `${spState.rivalPosition}%`;
+        document.getElementById('sp-rival-status').textContent =
+          `Rival: ${Math.round(spState.rivalPosition)}%`;
+      }, 250);
+    }
+
     const spInputBox = document.getElementById('sp-input-box');
 
     spInputBox.addEventListener('keydown', (e) => {
@@ -2916,6 +2961,7 @@
       const curObj = spState.queue[0];
       if (!curObj) return;
       const val = spInputBox.value;
+      if (val.length > 0) startRivalAmbulance();
       spState.charsTotal++;
 
       if (curObj.text.toLowerCase().startsWith(val.toLowerCase())) {
@@ -2939,8 +2985,8 @@
           spState.queue.push(getPromptForLevel(spState.level));
           spInputBox.value = '';
 
-          const pct = ((spState.clearedCount % 5) / 5) * 88;
-          document.getElementById('sp-player-car').style.left = `${pct}%`;
+          spState.playerPosition = Math.min(92, spState.clearedCount * 18);
+          document.getElementById('sp-player-car').style.left = `${spState.playerPosition}%`;
 
           const progInLevel = spState.clearedCount % 5;
           document.getElementById('sp-level-badge').textContent = `Level ${spState.level}`;
@@ -4067,4 +4113,7 @@
     });
   </script>
 </body>
+<footer class="py-3 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
+  © 2026 <strong>Borderless Technology</strong> • Open Source (MIT License) — Free to share, modify &amp; reuse
+</footer>
 </html>

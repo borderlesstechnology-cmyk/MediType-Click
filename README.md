@@ -1,1 +1,63 @@
-# MediType-Click
+MediType & Click — Clinical Typing & ICD-10 Arcade
+
+MediType & Click is an open-source, zero-dependency clinical typing, Pyidaungsu Myanmar Unicode, and EHR mouse-precision training web application built by Borderless Technology.
+
+Designed for doctors, nurses, medical coders, clinic receptionists, and healthcare trainees, the entire application runs in a single self-contained HTML file with offline-capable local progress tracking and CSV export.
+
+Key Features
+
+Typing Tutor Arcade
+
+MedDrop Capsules: Type falling ICD-10 diagnosis codes, clinical pharmacology terms, or Myanmar Unicode medical terms before they reach the ward floor.
+
+Point & Chart Defense: Combine single-click and double-click target locking with rapid clinical text entry under a 60-second shift timer.
+
+Ambulance Dispatch Sprint: Race head-to-head against a Rival Ambulance across 5-term clinical dispatch legs calibrated to Intern, Nurse, or Specialist speed.
+
+English Board Lab
+
+Structured clinical lessons covering home-row foundations, vital signs, pharmacology dosages, ICD-10 codes, medical abbreviations, and clinical progress sentences with live opposite-hand Shift guidance.
+
+Myanmar Keyboard Lab (Pyidaungsu Unicode)
+
+Built-in physical QWERTY-to-Pyidaungsu Unicode auto-mapper (Base + ေ logical typing order, medials, and pat-sint ္), live keystroke recipes, and an interactive virtual keyboard.
+
+Mouse Precision Drills
+
+Multi-Button Target Grid: Left-click, right-click, and double-click accuracy training.
+
+25-Patient Roster Lookup: Rapid Hospital Number (HN) scanning and verification.
+
+Clinical Triage Drag & Drop: Sort patient cases into Urgent (Red), Observation (Yellow), and Routine (Green) bins.
+
+Clinician Profile & Reporting
+
+Local staff ID & XP tracking (localStorage), detailed post-round analytics (CPM, WPM, accuracy, missed keys), and one-click CSV session export.
+
+Project Structure
+
+.
+├── index.html   # Complete self-contained web application
+├── LICENSE      # MIT License (Copyright (c) 2026 Borderless Technology)
+└── README.md    # Project documentation
+
+
+Quick Start & Deployment
+
+Run Locally
+
+No build tools, package managers, or backend servers are required. Simply open index.html in any modern web browser (Chrome, Edge, Firefox, Safari).
+
+Deploy on Vercel
+
+Push index.html, LICENSE, and README.md to a public GitHub repository (or run npx vercel --prod directly inside the folder).
+
+Import the repository in Vercel with Framework Preset set to Other and leave the build command and output directory blank.
+
+Attach your custom domain under Project Settings → Domains.
+
+License & Attribution
+
+Copyright © 2026 Borderless Technology.
+
+This project is open-source software released under the MIT License (see the LICENSE file for full terms). Everyone is free to use, copy, modify, merge, publish, distribute, and adapt this application for clinical, educational, or commercial needs, provided that the copyright and permission notice attributing Borderless Technology is retained in copies or substantial portions of the software.
