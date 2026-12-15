@@ -362,7 +362,7 @@
               <div class="w-full h-1.5 bg-indigo-200 rounded-full overflow-hidden mt-1.5">
                 <div id="md-level-bar" class="h-full bg-indigo-600 transition-all duration-200" style="width: 0%;"></div>
               </div>
-              <div class="text-[10px] font-mono text-indigo-700 mt-0.5"><span id="md-level-prog">0</span>/5 to next level</div>
+              <div class="text-[10px] font-mono text-indigo-700 mt-0.5"><span id="md-level-prog">0</span>/20 to next level</div>
             </div>
 
             <div>
@@ -456,7 +456,7 @@
               <div class="w-full h-1.5 bg-indigo-200 rounded-full overflow-hidden mt-1.5">
                 <div id="def-level-bar" class="h-full bg-indigo-600 transition-all duration-200" style="width: 0%;"></div>
               </div>
-              <div class="text-[10px] font-mono text-indigo-700 mt-0.5"><span id="def-level-prog">0</span>/5 to next level</div>
+              <div class="text-[10px] font-mono text-indigo-700 mt-0.5"><span id="def-level-prog">0</span>/20 to next level</div>
             </div>
 
             <div class="flex flex-col gap-1">
@@ -522,7 +522,7 @@
               <div class="w-full h-1.5 bg-indigo-200 rounded-full overflow-hidden mt-1.5">
                 <div id="sp-level-bar" class="h-full bg-indigo-600 transition-all duration-200" style="width: 0%;"></div>
               </div>
-              <div class="text-[10px] font-mono text-indigo-700 mt-0.5"><span id="sp-level-prog">0</span>/5 to next level</div>
+              <div class="text-[10px] font-mono text-indigo-700 mt-0.5"><span id="sp-level-prog">0</span>/20 to next level</div>
             </div>
 
             <div>
@@ -2944,7 +2944,7 @@
       mdState.streak++;
       if (mdState.streak > mdState.bestStreak) mdState.bestStreak = mdState.streak;
 
-      const newLevel = Math.floor(mdState.clearedCount / 5) + 1;
+      const newLevel = Math.floor(mdState.clearedCount / 20) + 1;
       const leveledUp = newLevel > mdState.level;
       mdState.level = newLevel;
 
@@ -2971,10 +2971,10 @@
 
     function updateMedDropHud() {
       const cfg = getMedDropConfig();
-      const progInLevel = mdState.clearedCount % 5;
+      const progInLevel = mdState.clearedCount % 20;
       document.getElementById('md-level-badge').textContent = `Level ${mdState.level}`;
       document.getElementById('md-mult-badge').textContent = `${cfg.multiplier.toFixed(1)}x`;
-      document.getElementById('md-level-bar').style.width = `${(progInLevel / 5) * 100}%`;
+      document.getElementById('md-level-bar').style.width = `${(progInLevel / 20) * 100}%`;
       document.getElementById('md-level-prog').textContent = progInLevel;
       document.getElementById('md-arena-level-tag').textContent = `LEVEL ${mdState.level}`;
 
@@ -3242,7 +3242,7 @@
           defState.streak++;
           if (defState.streak > defState.bestStreak) defState.bestStreak = defState.streak;
 
-          const newLevel = Math.floor(defState.cleared / 5) + 1;
+          const newLevel = Math.floor(defState.cleared / 20) + 1;
           const leveledUp = newLevel > defState.level;
           defState.level = newLevel;
           const mult = 1 + (defState.level - 1) * 0.2;
@@ -3268,10 +3268,10 @@
 
     function updateDefenseHud() {
       const mult = 1 + (defState.level - 1) * 0.2;
-      const progInLevel = defState.cleared % 5;
+      const progInLevel = defState.cleared % 20;
       document.getElementById('def-level-badge').textContent = `Level ${defState.level}`;
       document.getElementById('def-mult-badge').textContent = `${mult.toFixed(1)}x`;
-      document.getElementById('def-level-bar').style.width = `${(progInLevel / 5) * 100}%`;
+      document.getElementById('def-level-bar').style.width = `${(progInLevel / 20) * 100}%`;
       document.getElementById('def-level-prog').textContent = progInLevel;
 
       document.getElementById('def-score').textContent = defState.score;
@@ -3506,7 +3506,7 @@
           spState.streak++;
           if (spState.streak > spState.bestStreak) spState.bestStreak = spState.streak;
 
-          const newLevel = Math.floor(spState.clearedCount / 5) + 1;
+          const newLevel = Math.floor(spState.clearedCount / 20) + 1;
           const leveledUp = newLevel > spState.level;
           spState.level = newLevel;
           const mult = 1 + (spState.level - 1) * 0.2;
@@ -3520,10 +3520,10 @@
           spState.playerPosition = Math.min(92, spState.clearedCount * 18);
           document.getElementById('sp-player-car').style.left = `${spState.playerPosition}%`;
 
-          const progInLevel = spState.clearedCount % 5;
+          const progInLevel = spState.clearedCount % 20;
           document.getElementById('sp-level-badge').textContent = `Level ${spState.level}`;
           document.getElementById('sp-mult-badge').textContent = `${mult.toFixed(1)}x`;
-          document.getElementById('sp-level-bar').style.width = `${(progInLevel / 5) * 100}%`;
+          document.getElementById('sp-level-bar').style.width = `${(progInLevel / 20) * 100}%`;
           document.getElementById('sp-level-prog').textContent = progInLevel;
           document.getElementById('sp-score').textContent = spState.score;
           document.getElementById('sp-streak-tag').textContent = `STREAK: ${spState.streak}`;
