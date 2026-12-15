@@ -2327,7 +2327,10 @@
           spState.rivalInt = setInterval(() => {
             if (!spState.running || !spState.rivalStarted) return;
             const elapsedSec = (performance.now() - spState.rivalStartTime) / 1000;
-            spState.rivalPosition = Math.min(100, elapsedSec * (100 / 60));
+            spState.rivalPosition = Math.min(
+              100,
+              elapsedSec * (100 / RIVAL_ROUTE_DURATION_SECONDS)
+            );
             document.getElementById('sp-rival-car').style.left = `${spState.rivalPosition}%`;
             document.getElementById('sp-rival-status').textContent = `Rival: ${Math.round(spState.rivalPosition)}%`;
           }, 250);
@@ -3359,6 +3362,8 @@
     /* =========================================================================
        10. GAME 3: AMBULANCE DISPATCH SPRINT (WITH LEVELS & STOP RESULTS)
        ========================================================================= */
+    const RIVAL_ROUTE_DURATION_SECONDS = 100;
+
     let spState = {
       running: false,
       queue: [],
@@ -3502,7 +3507,10 @@
       spState.rivalInt = setInterval(() => {
         if (!spState.running || !spState.rivalStarted) return;
         const elapsedSec = (performance.now() - spState.rivalStartTime) / 1000;
-        spState.rivalPosition = Math.min(100, elapsedSec * (100 / 60));
+        spState.rivalPosition = Math.min(
+          100,
+          elapsedSec * (100 / RIVAL_ROUTE_DURATION_SECONDS)
+        );
         document.getElementById('sp-rival-car').style.left = `${spState.rivalPosition}%`;
         document.getElementById('sp-rival-status').textContent =
           `Rival: ${Math.round(spState.rivalPosition)}%`;
