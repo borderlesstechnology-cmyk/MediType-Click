@@ -1039,6 +1039,16 @@
         <div><span class="text-slate-500 font-sans block">Elapsed Time</span><strong id="res-time" class="text-sm text-slate-900">0.0s</strong></div>
       </div>
 
+      <!-- Challenge Nickname -->
+      <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <label for="challenge-nickname" class="text-xs font-bold uppercase tracking-wider text-indigo-800">Challenge Nickname</label>
+          <p class="text-[11px] text-indigo-600 mt-0.5">Shown on your score card and challenge text.</p>
+        </div>
+        <input id="challenge-nickname" type="text" maxlength="24" oninput="saveChallengeNickname()" placeholder="Your display nickname"
+          class="w-full sm:w-64 px-3 py-2 rounded-xl border border-indigo-300 bg-white text-sm font-semibold text-slate-900 focus:border-indigo-600 focus:outline-none" />
+      </div>
+
       <!-- Terms & ICD-10 Codes Cleared -->
       <div class="space-y-1.5">
         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Terms & ICD-10 Codes Cleared</h4>
@@ -1057,6 +1067,9 @@
 
       <!-- Action Buttons -->
       <div class="pt-2 flex flex-wrap items-center justify-end gap-3 border-t border-slate-100">
+        <button onclick="copyChallengeText()" class="px-4 py-2.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 text-xs sm:text-sm font-bold transition">
+          ⧉ Copy Challenge
+        </button>
         <button onclick="shareScoreImage()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
           ↗ Share Score
         </button>
@@ -1125,6 +1138,25 @@
           <button onclick="exportCSV()" class="text-xs font-bold text-teal-700 hover:underline">Export CSV</button>
         </div>
         <div id="modal-logs-list" class="max-h-40 overflow-y-auto divide-y divide-slate-100 text-xs border border-slate-200 rounded-xl bg-slate-50 p-2"></div>
+      </div>
+
+      <!-- Progress Backup / Transfer -->
+      <div class="border-t border-slate-200 pt-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Backup / Transfer Progress</h4>
+            <p class="text-[11px] text-slate-500 mt-0.5">Export profile, XP history, and nickname to a tiny file.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="backupProgress()" class="px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold">
+              ↓ Backup Progress
+            </button>
+            <label for="progress-import-input" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer">
+              ↑ Import Progress
+            </label>
+            <input id="progress-import-input" type="file" accept=".json,application/json" onchange="importProgress(event)" class="hidden" />
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1270,6 +1302,7 @@
        ========================================================================= */
     const STORAGE_KEY_PROFILE = 'meditype_staff_profile_v3';
     const STORAGE_KEY_LOGS = 'meditype_training_logs_v3';
+    const STORAGE_KEY_CHALLENGE_NICKNAME = 'meditype_challenge_nickname';
 
     let staffProfile = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE)) || {
       id: 'RN-104',
@@ -1278,6 +1311,7 @@
     };
 
     let trainingLogs = JSON.parse(localStorage.getItem(STORAGE_KEY_LOGS)) || [];
+    let challengeNickname = localStorage.getItem(STORAGE_KEY_CHALLENGE_NICKNAME) || '';
     let isFullScreenExpanded = false;
 
     function getNativeFullscreenElement() {
@@ -1388,6 +1422,86 @@
     function saveProfileToStorage() {
       localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(staffProfile));
       updateProfileUI();
+    }
+
+    function saveChallengeNickname() {
+      const input = document.getElementById('challenge-nickname');
+      challengeNickname = input.value.trim().slice(0, 24);
+      localStorage.setItem(STORAGE_KEY_CHALLENGE_NICKNAME, challengeNickname);
+    }
+
+    function backupProgress() {
+      const backup = {
+        format: 'MediType-Click Progress',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        profile: staffProfile,
+        logs: trainingLogs,
+        challengeNickname
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `MediType-Click-Progress-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Progress backup downloaded.', 'success');
+    }
+
+    function importProgress(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const backup = JSON.parse(String(reader.result));
+          if (
+            backup.format !== 'MediType-Click Progress' ||
+            backup.version !== 1 ||
+            !backup.profile ||
+            !Array.isArray(backup.logs)
+          ) {
+            throw new Error('This is not a valid MediType-Click progress backup.');
+          }
+          if (
+            typeof backup.profile.id !== 'string' ||
+            typeof backup.profile.name !== 'string' ||
+            typeof backup.profile.role !== 'string'
+          ) {
+            throw new Error('The backup profile is incomplete.');
+          }
+
+          staffProfile = {
+            id: backup.profile.id,
+            name: backup.profile.name,
+            role: backup.profile.role
+          };
+          trainingLogs = backup.logs;
+          challengeNickname =
+            typeof backup.challengeNickname === 'string'
+              ? backup.challengeNickname.slice(0, 24)
+              : '';
+
+          localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(staffProfile));
+          localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(trainingLogs));
+          localStorage.setItem(STORAGE_KEY_CHALLENGE_NICKNAME, challengeNickname);
+          updateProfileUI();
+          showToast('Progress restored successfully.', 'success');
+        } catch (error) {
+          showToast(error.message || 'Could not import the progress backup.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.onerror = () => {
+        showToast('Could not read the progress backup.', 'error');
+        event.target.value = '';
+      };
+      reader.readAsText(file);
     }
 
     function logTrainingSession(moduleName, speedMetric, accuracyPct, xpEarned = 50, extra = {}) {
@@ -2129,6 +2243,9 @@
       lastCompletedGameId = summary.gameId;
       lastResultsSummary = summary;
 
+      const nicknameInput = document.getElementById('challenge-nickname');
+      nicknameInput.value = challengeNickname;
+
       const statusPill = document.getElementById('res-status-pill');
       if (summary.reason === 'Stopped') {
         statusPill.textContent = '■ Stopped — Session Summary';
@@ -2218,6 +2335,10 @@
       ctx.fillStyle = '#99f6e4';
       ctx.font = '600 28px Inter, Arial, sans-serif';
       ctx.fillText(summary.gameTitle, 70, 125);
+      const nickname = challengeNickname || 'MediType Player';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 24px Inter, Arial, sans-serif';
+      ctx.fillText(`${nickname} — Challenge Score`, 70, 165);
 
       ctx.fillStyle = '#ffffff';
       ctx.font = '800 132px Inter, Arial, sans-serif';
@@ -2227,7 +2348,7 @@
       ctx.fillText('FINAL SCORE', 78, 325);
 
       const metrics = [
-        ['SPEED', `${summary.cpm} CPM`],
+        ['WPM', `${summary.wpm} WPM`],
         ['ACCURACY', `${summary.accuracy}%`],
         ['STREAK', String(summary.bestStreak)],
         ['LEVEL', String(summary.level)]
@@ -2247,6 +2368,10 @@
       ctx.fillStyle = '#ccfbf1';
       ctx.font = '500 22px Inter, Arial, sans-serif';
       ctx.fillText(`Track: ${summary.trackLabel}`, 70, 578);
+      if (summary.rivalOutcome) {
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillText(`Rival Ambulance: ${summary.rivalOutcome}`, 500, 578);
+      }
 
       return new Promise((resolve, reject) => {
         canvas.toBlob(blob => {
@@ -2303,10 +2428,44 @@
             encodeURIComponent(window.location.href);
           window.open(socialUrl, '_blank', 'noopener,noreferrer');
         }
+
       } catch (error) {
         if (error.name !== 'AbortError') {
           showToast(error.message || 'Could not share the score image.', 'error');
         }
+      }
+    }
+
+    function buildChallengeText() {
+      if (!lastResultsSummary) return '';
+      const summary = lastResultsSummary;
+      const nickname = challengeNickname || 'MediType Player';
+      const rivalText = summary.rivalOutcome
+        ? ` Rival Ambulance: ${summary.rivalOutcome}.`
+        : '';
+      return `${nickname} scored ${summary.score} in ${summary.gameTitle} — ${summary.wpm} WPM, ${summary.accuracy}% accuracy.${rivalText} Can you beat my score?`;
+    }
+
+    async function copyChallengeText() {
+      const text = buildChallengeText();
+      if (!text) {
+        showToast('No completed score is available.', 'error');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Challenge text copied.', 'success');
+      } catch (_error) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const copied = document.execCommand('copy');
+        textarea.remove();
+        if (copied) showToast('Challenge text copied.', 'success');
+        else showToast('Could not copy challenge text.', 'error');
       }
     }
 
@@ -3225,6 +3384,12 @@
       const mult = 1 + (spState.level - 1) * 0.2;
       const trackSelect = document.getElementById('arcade-track');
       const trackLabel = trackSelect.options[trackSelect.selectedIndex].text;
+      let rivalOutcome = 'Rival waiting';
+      if (spState.rivalStarted) {
+        if (spState.playerPosition > spState.rivalPosition) rivalOutcome = 'You won';
+        else if (spState.playerPosition < spState.rivalPosition) rivalOutcome = 'Rival won';
+        else rivalOutcome = 'Tie';
+      }
 
       if (spState.clearedCount > 0 || spState.charsTotal > 0) {
         logTrainingSession(`Arcade: Ambulance Sprint (Lv.${spState.level})`, `${cpm} CPM (${spState.score} pts)`, acc, Math.max(30, spState.clearedCount * 15));
@@ -3246,7 +3411,8 @@
         totalKeystrokes: spState.charsTotal,
         errors: Math.max(0, spState.charsTotal - spState.charsCorrect),
         elapsedSec,
-        missedKeys: spState.missedKeys
+        missedKeys: spState.missedKeys,
+        rivalOutcome
       });
 
       prepareSprintTrack();

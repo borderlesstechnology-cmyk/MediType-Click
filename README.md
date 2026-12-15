@@ -40,6 +40,14 @@ Score Sharing
 
 After each arcade round, users can share a generated score image through the device's native share menu or save the image directly.
 
+Challenge Score Cards
+
+Players can enter a display nickname, copy challenge text, and generate a score card showing WPM, accuracy, and Rival Ambulance outcome.
+
+Progress Backup / Transfer
+
+The profile, XP history, and challenge nickname can be exported to a JSON file and imported on another computer.
+
 Project Structure
 
 .
