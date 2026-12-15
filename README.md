@@ -40,6 +40,8 @@ Score Sharing
 
 After each arcade round, users can upload the generated score image to Vercel Blob, open Facebook's share dialog in a new tab, and share a public page with the score image preview.
 
+At every level-up, the arcade pauses and asks whether to continue to the next level or stop and view the session score/share options.
+
 Challenge Score Cards
 
 Players can enter a display nickname, copy challenge text, and generate a score card showing their score, WPM, accuracy, streak, level, and Rival Ambulance outcome.
