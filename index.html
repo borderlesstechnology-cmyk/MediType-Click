@@ -2239,19 +2239,36 @@
       spState.rivalStarted = false;
       spState.rivalPosition = 0;
       spState.rivalStartTime = 0;
+      spState.rivalArrivalTime = null;
       document.getElementById('sp-rival-car').style.left = '0%';
       document.getElementById('sp-rival-status').textContent = 'Rival: Waiting';
     }
 
     function resetSprintPlayerRoute() {
       spState.playerPosition = 0;
+      spState.playerArrivalTime = null;
       document.getElementById('sp-player-car').style.left = '0%';
     }
 
-    function showSprintDestinationWin() {
-      document.getElementById('sp-rival-status').textContent =
-        `You won — Score ${spState.score}`;
-      showToast(`Destination reached — You won! Score: ${spState.score}`, 'success');
+    function getSprintRaceOutcome() {
+      if (spState.playerArrivalTime === null) {
+        return spState.rivalArrivalTime === null ? 'Rival waiting' : 'Rival won';
+      }
+      if (spState.rivalArrivalTime === null) return 'You won';
+      if (spState.playerArrivalTime < spState.rivalArrivalTime) return 'You won';
+      if (spState.playerArrivalTime > spState.rivalArrivalTime) return 'Rival won';
+      return 'Tie';
+    }
+
+    function showSprintDestinationResult() {
+      const outcome = getSprintRaceOutcome();
+      const resultText = outcome === 'You won'
+        ? `You won — Score ${spState.score}`
+        : outcome === 'Rival won'
+          ? `Rival won — Score ${spState.score}`
+          : `Tie — Score ${spState.score}`;
+      document.getElementById('sp-rival-status').textContent = resultText;
+      showToast(`Destination reached — ${outcome}! Score: ${spState.score}`, outcome === 'You won' ? 'success' : 'warning');
     }
 
     function hideLevelChoiceModal() {
@@ -2310,7 +2327,7 @@
           spState.rivalInt = setInterval(() => {
             if (!spState.running || !spState.rivalStarted) return;
             const elapsedSec = (performance.now() - spState.rivalStartTime) / 1000;
-            spState.rivalPosition = Math.min(92, elapsedSec * 1.2);
+            spState.rivalPosition = Math.min(100, elapsedSec * (100 / 60));
             document.getElementById('sp-rival-car').style.left = `${spState.rivalPosition}%`;
             document.getElementById('sp-rival-status').textContent = `Rival: ${Math.round(spState.rivalPosition)}%`;
           }, 250);
@@ -3361,6 +3378,8 @@
       rivalPosition: 0,
       rivalStarted: false,
       rivalStartTime: 0,
+      playerArrivalTime: null,
+      rivalArrivalTime: null,
       rivalInt: null
     };
 
@@ -3398,6 +3417,8 @@
         rivalPosition: 0,
         rivalStarted: false,
         rivalStartTime: 0,
+        playerArrivalTime: null,
+        rivalArrivalTime: null,
         rivalInt: null
       };
 
@@ -3481,10 +3502,15 @@
       spState.rivalInt = setInterval(() => {
         if (!spState.running || !spState.rivalStarted) return;
         const elapsedSec = (performance.now() - spState.rivalStartTime) / 1000;
-        spState.rivalPosition = Math.min(92, elapsedSec * 1.2);
+        spState.rivalPosition = Math.min(100, elapsedSec * (100 / 60));
         document.getElementById('sp-rival-car').style.left = `${spState.rivalPosition}%`;
         document.getElementById('sp-rival-status').textContent =
           `Rival: ${Math.round(spState.rivalPosition)}%`;
+        if (spState.rivalPosition >= 100 && spState.rivalArrivalTime === null) {
+          spState.rivalArrivalTime = elapsedSec;
+          document.getElementById('sp-rival-status').textContent =
+            `Rival reached destination — ${spState.playerArrivalTime === null ? 'Rival won' : getSprintRaceOutcome()}`;
+        }
       }, 250);
     }
 
@@ -3542,8 +3568,8 @@
 
           const levelProgress = spState.clearedCount % 20;
           spState.playerPosition = leveledUp
-            ? 92
-            : Math.min(92, (levelProgress / 20) * 92);
+            ? 100
+            : Math.min(100, (levelProgress / 20) * 100);
           document.getElementById('sp-player-car').style.left = `${spState.playerPosition}%`;
 
           const progInLevel = spState.clearedCount % 20;
@@ -3555,8 +3581,10 @@
           document.getElementById('sp-streak-tag').textContent = `STREAK: ${spState.streak}`;
 
           if (leveledUp) {
+            spState.playerArrivalTime =
+              (performance.now() - spState.startTime) / 1000;
             triggerLevelUpEffect('sp-levelup-layer', spState.level, mult);
-            showSprintDestinationWin();
+            showSprintDestinationResult();
             showLevelChoiceModal('sprint', spState.level);
           } else {
             playSound('pop');
@@ -3584,12 +3612,7 @@
       const mult = 1 + (spState.level - 1) * 0.2;
       const trackSelect = document.getElementById('arcade-track');
       const trackLabel = trackSelect.options[trackSelect.selectedIndex].text;
-      let rivalOutcome = 'Rival waiting';
-      if (spState.rivalStarted) {
-        if (spState.playerPosition > spState.rivalPosition) rivalOutcome = 'You won';
-        else if (spState.playerPosition < spState.rivalPosition) rivalOutcome = 'Rival won';
-        else rivalOutcome = 'Tie';
-      }
+      const rivalOutcome = getSprintRaceOutcome();
 
       if (spState.clearedCount > 0 || spState.charsTotal > 0) {
         logTrainingSession(`Arcade: Ambulance Sprint (Lv.${spState.level})`, `${cpm} CPM (${spState.score} pts)`, acc, Math.max(30, spState.clearedCount * 15));

@@ -40,7 +40,7 @@ Score Sharing
 
 After each arcade round, users can upload the generated score image to Vercel Blob, open Facebook's share dialog in a new tab, and share a public page with the score image preview.
 
-Each arcade level requires 20 cleared terms. At every level-up, the arcade pauses and asks whether to continue to the next level or stop and view the session score/share options.
+Each arcade level requires 20 cleared terms. At every level-up, the arcade pauses and asks whether to continue to the next level or stop and view the session score/share options. In Ambulance Dispatch, the player and rival ambulances reach the destination at 100%; the faster arrival determines the win, tie, or loss.
 
 Challenge Score Cards
 
