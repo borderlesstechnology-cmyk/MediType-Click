@@ -319,12 +319,12 @@
           <div class="flex items-center gap-1.5">
             <label for="arcade-track" class="text-xs font-semibold text-slate-500">Clinical Track:</label>
             <select id="arcade-track" onchange="onArcadeSettingChange()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-800 focus:border-teal-600 focus:outline-none max-w-[240px] sm:max-w-none">
-              <option value="icd10_full" selected>1. ICD-10 Diagnosis Codes (Code + Term)</option>
+              <option value="icd10_full">1. ICD-10 Diagnosis Codes (Code + Term)</option>
               <option value="icd10_code">2. ICD-10 Rapid Code Entry (e.g. A90)</option>
               <option value="clinical_en">3. Clinical & Medical Terms (Pharmacology/Labs)</option>
               <option value="myanmar_mm">4. Myanmar Clinical Unicode (မြန်မာ ဆေးပညာ)</option>
               <option value="bilingual_mix">5. Bilingual Clinical Mix (ICD-10 + EN + မြန်မာ)</option>
-              <option value="clinical_only">6. Clinical Terms Only (No Codes / No Sentences)</option>
+              <option value="clinical_only" selected>6. Clinical Terms Only (No Codes / No Sentences)</option>
               <option value="clinical_sentences">7. Clinical Term Sentences</option>
             </select>
           </div>
@@ -456,7 +456,7 @@
               <div class="w-full h-1.5 bg-indigo-200 rounded-full overflow-hidden mt-1.5">
                 <div id="def-level-bar" class="h-full bg-indigo-600 transition-all duration-200" style="width: 0%;"></div>
               </div>
-              <div class="text-[10px] font-mono text-indigo-700 mt-0.5"><span id="def-level-prog">0</span>/10 to next level</div>
+              <div class="text-[10px] font-mono text-indigo-700 mt-0.5"><span id="def-level-prog">0</span>/5 to next level</div>
             </div>
 
             <div class="flex flex-col gap-1">
@@ -3284,7 +3284,7 @@
           defState.streak++;
           if (defState.streak > defState.bestStreak) defState.bestStreak = defState.streak;
 
-          const newLevel = Math.floor(defState.cleared / 10) + 1;
+          const newLevel = Math.floor(defState.cleared / 5) + 1;
           const leveledUp = newLevel > defState.level;
           defState.level = newLevel;
           const mult = 1 + (defState.level - 1) * 0.2;
@@ -3310,10 +3310,10 @@
 
     function updateDefenseHud() {
       const mult = 1 + (defState.level - 1) * 0.2;
-      const progInLevel = defState.cleared % 10;
+      const progInLevel = defState.cleared % 5;
       document.getElementById('def-level-badge').textContent = `Level ${defState.level}`;
       document.getElementById('def-mult-badge').textContent = `${mult.toFixed(1)}x`;
-      document.getElementById('def-level-bar').style.width = `${(progInLevel / 10) * 100}%`;
+      document.getElementById('def-level-bar').style.width = `${(progInLevel / 5) * 100}%`;
       document.getElementById('def-level-prog').textContent = progInLevel;
 
       document.getElementById('def-score').textContent = defState.score;

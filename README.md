@@ -40,7 +40,7 @@ Score Sharing
 
 After each arcade round, users can upload the generated score image to Vercel Blob, open Facebook's share dialog in a new tab, and share a public page with the score image preview.
 
-MedDrop and Ambulance Dispatch require 20 cleared terms per level. Point & Chart Defense requires 10 cleared alerts per level. At every level-up, the arcade pauses and asks whether to continue to the next level or stop and view the session score/share options. In Ambulance Dispatch, the race continues until either ambulance reaches 100%; the faster arrival determines the win, tie, or loss. The rival route takes 100 seconds, which is 40% slower than the previous 60-second route.
+MedDrop and Ambulance Dispatch require 20 cleared terms per level. Point & Chart Defense requires 5 cleared alerts per level. At every level-up, the arcade pauses and asks whether to continue to the next level or stop and view the session score/share options. In Ambulance Dispatch, the race continues until either ambulance reaches 100%; the faster arrival determines the win, tie, or loss. The rival route takes 100 seconds, which is 40% slower than the previous 60-second route.
 
 Challenge Score Cards
 
