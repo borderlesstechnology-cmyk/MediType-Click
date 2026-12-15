@@ -36,6 +36,10 @@ Clinician Profile & Reporting
 
 Local staff ID & XP tracking (localStorage), detailed post-round analytics (CPM, WPM, accuracy, missed keys), and one-click CSV session export.
 
+Score Sharing
+
+After each arcade round, users can share a generated score image through the device's native share menu or save the image directly.
+
 Project Structure
 
 .

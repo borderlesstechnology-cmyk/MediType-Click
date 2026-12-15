@@ -631,7 +631,7 @@
               <option value="icd10">WHO ICD-10 2019 (10,673 Codes)</option>
               <option value="clinical">Common Clinical Terms (190+)</option>
               <option value="sentences">Clinical Sentences (57)</option>
-              <option value="myanmar">Myanmar Clinical Unicode (60+)</option>
+              <option value="myanmar">Myanmar Clinical Unicode (500)</option>
             </select>
 
             <input id="ref-search-input" type="text" oninput="renderReferenceBrowser()" placeholder="Search ICD-10 code, disease, drug, or မြန်မာ..."
@@ -1056,7 +1056,13 @@
       </div>
 
       <!-- Action Buttons -->
-      <div class="pt-2 flex items-center justify-end gap-3 border-t border-slate-100">
+      <div class="pt-2 flex flex-wrap items-center justify-end gap-3 border-t border-slate-100">
+        <button onclick="shareScoreImage()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+          ↗ Share Score
+        </button>
+        <button onclick="saveScoreImage()" class="px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs sm:text-sm font-bold transition">
+          ↓ Save Score Image
+        </button>
         <button onclick="closeResultsModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
           Close
         </button>
@@ -1791,20 +1797,59 @@
     let activeArcadeGame = 'meddrop';
     let showArcadeKeyGuide = true;
     let lastCompletedGameId = 'meddrop';
+    let lastResultsSummary = null;
+    let commonPromptCount = 12;
+
+    const COMMON_ICD10_CODES = new Set([
+      'A09', 'A90', 'B50.9', 'E11.9', 'E86', 'G43.9', 'I10', 'I20.9',
+      'I21.9', 'I50.9', 'I64', 'J00', 'J06.9', 'J18.9', 'J45.9',
+      'K21.9', 'K29.7', 'M54.5', 'N39.0', 'R05', 'R07.4', 'R10.4',
+      'R50.9', 'R51', 'Z23'
+    ]);
+    const COMMON_CLINICAL_TERMS = new Set([
+      'Amoxicillin 500mg', 'Paracetamol 500mg', 'Metformin 850mg',
+      'Amlodipine 5mg', 'Omeprazole 20mg', 'Furosemide 40mg',
+      'Ibuprofen 400mg', 'ORS Powder', 'BP 120/80 mmHg',
+      'SpO2 98% RA', 'HR 78 bpm', 'Temp 37.5 C', 'Malaria RDT',
+      'Chest X-Ray PA', '12-Lead ECG', 'Complete Blood Count',
+      'Blood Glucose FBS', 'Hypertension', 'Dehydration',
+      'Intravenous', 'Palpation', 'Hemoglobin', 'Platelet Count'
+    ]);
+    const COMMON_CLINICAL_SENTENCES = new Set([
+      'Take Paracetamol 500mg for fever.',
+      'Check blood pressure every four hours.',
+      'Start oral rehydration salts today.',
+      'Keep patient on room air.',
+      'Repeat fasting blood sugar tomorrow.',
+      'Administer Amoxicillin 500mg TID.',
+      'Monitor oxygen saturation closely.',
+      'Refer patient to emergency triage.',
+      'Obtain complete blood count STAT.',
+      'Advise plenty of oral fluids.',
+      'Review chest X-ray with physician.',
+      'Confirm no known drug allergy.'
+    ]);
 
     function getPromptForLevel(level = 1, options = {}) {
       const track = document.getElementById('arcade-track').value;
       const maxTier = level >= 3 ? 3 : level === 2 ? 2 : 1;
 
-      const pickFrom = (arr, filterFn = null) => {
+      const pickFrom = (arr, filterFn = null, commonMatcher = null) => {
         const basePool = filterFn ? arr.filter(filterFn) : arr;
+        if (commonPromptCount > 0 && commonMatcher) {
+          const commonPool = basePool.filter(commonMatcher);
+          if (commonPool.length > 0) {
+            commonPromptCount--;
+            return commonPool[Math.floor(Math.random() * commonPool.length)];
+          }
+        }
         const tierPool = basePool.filter(item => (item.tier || 1) <= maxTier);
         const list = tierPool.length > 0 ? tierPool : (basePool.length > 0 ? basePool : arr);
         return list[Math.floor(Math.random() * list.length)];
       };
 
       if (track === 'icd10_full') {
-        const item = pickFrom(ICD10_DATABASE);
+        const item = pickFrom(ICD10_DATABASE, null, item => COMMON_ICD10_CODES.has(item.code));
         return {
           text: `${item.code} ${item.term}`,
           sub: item.mm,
@@ -1814,7 +1859,7 @@
       }
 
       if (track === 'icd10_code') {
-        const item = pickFrom(ICD10_DATABASE);
+        const item = pickFrom(ICD10_DATABASE, null, item => COMMON_ICD10_CODES.has(item.code));
         return {
           text: item.code,
           sub: `${item.term} — ${item.mm}`,
@@ -1824,7 +1869,11 @@
       }
 
       if (track === 'clinical_en') {
-        const item = pickFrom(CLINICAL_TERMS_DATABASE);
+        const item = pickFrom(
+          CLINICAL_TERMS_DATABASE,
+          null,
+          item => COMMON_CLINICAL_TERMS.has(item.text)
+        );
         return {
           text: item.text,
           sub: item.sub,
@@ -1837,7 +1886,8 @@
         const shortOnly = options.shortOnly && level <= 2;
         const item = pickFrom(
           CLINICAL_TERMS_DATABASE,
-          shortOnly ? (c => c.text.length <= 16) : null
+          shortOnly ? (c => c.text.length <= 16) : null,
+          item => COMMON_CLINICAL_TERMS.has(item.text)
         );
         return {
           text: item.text,
@@ -1848,7 +1898,11 @@
       }
 
       if (track === 'clinical_sentences') {
-        const item = pickFrom(CLINICAL_SENTENCES_DATABASE);
+        const item = pickFrom(
+          CLINICAL_SENTENCES_DATABASE,
+          null,
+          item => COMMON_CLINICAL_SENTENCES.has(item.text)
+        );
         return {
           text: item.text,
           sub: item.sub,
@@ -1870,13 +1924,17 @@
       // 5. Bilingual Clinical Mix
       const r = Math.random();
       if (r < 0.36) {
-        const item = pickFrom(ICD10_DATABASE);
+        const item = pickFrom(ICD10_DATABASE, null, item => COMMON_ICD10_CODES.has(item.code));
         return { text: `${item.code} ${item.term}`, sub: item.mm, lang: 'en', badge: `ICD-10 • ${item.code}` };
       } else if (r < 0.68) {
         const item = pickFrom(MYANMAR_CLINICAL_DATABASE);
         return { text: item.text, sub: item.sub, lang: 'mm', badge: 'မြန်မာ ဆေးပညာ' };
       } else {
-        const item = pickFrom(CLINICAL_TERMS_DATABASE);
+        const item = pickFrom(
+          CLINICAL_TERMS_DATABASE,
+          null,
+          item => COMMON_CLINICAL_TERMS.has(item.text)
+        );
         return { text: item.text, sub: item.sub, lang: 'en', badge: 'CLINICAL' };
       }
     }
@@ -1933,7 +1991,8 @@
         return;
       }
 
-      grid.innerHTML = combined.slice(0, 60).map(item => `
+      const displayLimit = filter === 'myanmar' ? MYANMAR_CLINICAL_DATABASE.length : 60;
+      grid.innerHTML = combined.slice(0, displayLimit).map(item => `
         <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/90 hover:border-teal-300 transition flex flex-col justify-between gap-1">
           <div class="flex items-center justify-between gap-2">
             <span class="font-bold text-slate-900 text-xs sm:text-sm myanmar-text truncate">${item.title}</span>
@@ -2068,6 +2127,7 @@
 
     function openResultsModal(summary) {
       lastCompletedGameId = summary.gameId;
+      lastResultsSummary = summary;
 
       const statusPill = document.getElementById('res-status-pill');
       if (summary.reason === 'Stopped') {
@@ -2121,6 +2181,133 @@
       const modal = document.getElementById('results-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+    }
+
+    function createScoreImageBlob() {
+      if (!lastResultsSummary) {
+        return Promise.reject(new Error('No completed score is available.'));
+      }
+
+      const summary = lastResultsSummary;
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 630;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        return Promise.reject(new Error('Canvas is unavailable in this browser.'));
+      }
+
+      const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      gradient.addColorStop(0, '#0f172a');
+      gradient.addColorStop(0.55, '#0f766e');
+      gradient.addColorStop(1, '#0d9488');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      for (let x = 0; x < canvas.width; x += 60) {
+        ctx.fillRect(x, 0, 1, canvas.height);
+      }
+      for (let y = 0; y < canvas.height; y += 60) {
+        ctx.fillRect(0, y, canvas.width, 1);
+      }
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 42px Inter, Arial, sans-serif';
+      ctx.fillText('MediType & Click', 70, 82);
+      ctx.fillStyle = '#99f6e4';
+      ctx.font = '600 28px Inter, Arial, sans-serif';
+      ctx.fillText(summary.gameTitle, 70, 125);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 132px Inter, Arial, sans-serif';
+      ctx.fillText(String(summary.score), 70, 280);
+      ctx.fillStyle = '#99f6e4';
+      ctx.font = '700 28px Inter, Arial, sans-serif';
+      ctx.fillText('FINAL SCORE', 78, 325);
+
+      const metrics = [
+        ['SPEED', `${summary.cpm} CPM`],
+        ['ACCURACY', `${summary.accuracy}%`],
+        ['STREAK', String(summary.bestStreak)],
+        ['LEVEL', String(summary.level)]
+      ];
+      metrics.forEach((metric, index) => {
+        const x = 70 + index * 270;
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        ctx.fillRect(x, 390, 230, 135);
+        ctx.fillStyle = '#99f6e4';
+        ctx.font = '700 22px Inter, Arial, sans-serif';
+        ctx.fillText(metric[0], x + 22, 432);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 40px Inter, Arial, sans-serif';
+        ctx.fillText(metric[1], x + 22, 486);
+      });
+
+      ctx.fillStyle = '#ccfbf1';
+      ctx.font = '500 22px Inter, Arial, sans-serif';
+      ctx.fillText(`Track: ${summary.trackLabel}`, 70, 578);
+
+      return new Promise((resolve, reject) => {
+        canvas.toBlob(blob => {
+          if (blob) resolve(blob);
+          else reject(new Error('Could not create the score image.'));
+        }, 'image/png');
+      });
+    }
+
+    function scoreImageFileName() {
+      const date = new Date().toISOString().slice(0, 10);
+      return `MediType-Click-${date}.png`;
+    }
+
+    async function saveScoreImage() {
+      try {
+        const blob = await createScoreImageBlob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = scoreImageFileName();
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Score image saved.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Could not save the score image.', 'error');
+      }
+    }
+
+    async function shareScoreImage() {
+      try {
+        const blob = await createScoreImageBlob();
+        const file = new File([blob], scoreImageFileName(), { type: 'image/png' });
+        const shareText = `I scored ${lastResultsSummary.score} in ${lastResultsSummary.gameTitle}!`;
+        const shareData = {
+          title: 'MediType & Click Score',
+          text: shareText,
+          files: [file]
+        };
+
+        if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
+          await navigator.share(shareData);
+          showToast('Score shared.', 'success');
+        } else if (navigator.share) {
+          await navigator.share({ title: 'MediType & Click Score', text: shareText });
+          showToast('Score shared.', 'success');
+        } else {
+          const socialUrl =
+            'https://twitter.com/intent/tweet?text=' +
+            encodeURIComponent(shareText) +
+            '&url=' +
+            encodeURIComponent(window.location.href);
+          window.open(socialUrl, '_blank', 'noopener,noreferrer');
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          showToast(error.message || 'Could not share the score image.', 'error');
+        }
+      }
     }
 
     function replayLastTypingGame() {
@@ -2177,6 +2364,7 @@
 
     function startMedDrop() {
       stopAllArcadeLoops();
+      commonPromptCount = 12;
       mdState = {
         running: true,
         capsules: [],
@@ -2546,6 +2734,7 @@
 
     function startDefenseGame() {
       stopAllArcadeLoops();
+      commonPromptCount = 12;
       defState = {
         running: true,
         alerts: [],
@@ -2865,6 +3054,7 @@
 
     function startSprintRace() {
       stopAllArcadeLoops();
+      commonPromptCount = 12;
       prepareSprintTrack();
       spState.running = true;
       spState.startTime = performance.now();
