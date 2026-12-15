@@ -2233,6 +2233,27 @@
       }
     }
 
+    function resetSprintRivalRoute() {
+      if (spState.rivalInt) clearInterval(spState.rivalInt);
+      spState.rivalInt = null;
+      spState.rivalStarted = false;
+      spState.rivalPosition = 0;
+      spState.rivalStartTime = 0;
+      document.getElementById('sp-rival-car').style.left = '0%';
+      document.getElementById('sp-rival-status').textContent = 'Rival: Waiting';
+    }
+
+    function resetSprintPlayerRoute() {
+      spState.playerPosition = 0;
+      document.getElementById('sp-player-car').style.left = '0%';
+    }
+
+    function showSprintDestinationWin() {
+      document.getElementById('sp-rival-status').textContent =
+        `You won — Score ${spState.score}`;
+      showToast(`Destination reached — You won! Score: ${spState.score}`, 'success');
+    }
+
     function hideLevelChoiceModal() {
       const modal = document.getElementById('level-choice-modal');
       modal.classList.add('hidden');
@@ -2273,6 +2294,8 @@
           if (defState.timeLeft <= 0) finishDefenseSession('Round Complete');
         }, 1000);
       } else if (gameId === 'sprint') {
+        resetSprintPlayerRoute();
+        resetSprintRivalRoute();
         spState.running = true;
         toggleGameStartStopButtons('sprint', true);
         spState.timerInt = setInterval(() => {
@@ -3517,7 +3540,10 @@
           spState.queue.push(getPromptForLevel(spState.level));
           spInputBox.value = '';
 
-          spState.playerPosition = Math.min(92, spState.clearedCount * 18);
+          const levelProgress = spState.clearedCount % 20;
+          spState.playerPosition = leveledUp
+            ? 92
+            : Math.min(92, (levelProgress / 20) * 92);
           document.getElementById('sp-player-car').style.left = `${spState.playerPosition}%`;
 
           const progInLevel = spState.clearedCount % 20;
@@ -3530,6 +3556,7 @@
 
           if (leveledUp) {
             triggerLevelUpEffect('sp-levelup-layer', spState.level, mult);
+            showSprintDestinationWin();
             showLevelChoiceModal('sprint', spState.level);
           } else {
             playSound('pop');
