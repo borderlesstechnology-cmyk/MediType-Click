@@ -627,11 +627,11 @@
 
           <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <select id="ref-category-filter" onchange="renderReferenceBrowser()" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-800 focus:border-teal-600 focus:outline-none">
-              <option value="all">All Categories (150+ Entries)</option>
-              <option value="icd10">ICD-10 Diagnosis Codes (45+)</option>
-              <option value="clinical">Clinical, Pharmacology & Labs (50+)</option>
-              <option value="sentences">Clinical Term Sentences (20+)</option>
-              <option value="myanmar">Myanmar Clinical Unicode (40+)</option>
+              <option value="all">All Categories (WHO ICD-10 + Clinical Data)</option>
+              <option value="icd10">WHO ICD-10 2019 (10,673 Codes)</option>
+              <option value="clinical">Common Clinical Terms (190+)</option>
+              <option value="sentences">Clinical Sentences (57)</option>
+              <option value="myanmar">Myanmar Clinical Unicode (60+)</option>
             </select>
 
             <input id="ref-search-input" type="text" oninput="renderReferenceBrowser()" placeholder="Search ICD-10 code, disease, drug, or မြန်မာ..."
@@ -1126,6 +1126,8 @@
   <!-- ======================================================================= -->
   <!-- APPLICATION JAVASCRIPT                                                  -->
   <!-- ======================================================================= -->
+  <script src="data/who-icd10-2019.js"></script>
+  <script src="data/clinical-training.js"></script>
   <script>
     /* =========================================================================
        1. WEB AUDIO SYNTHESIZER (ZERO EXTERNAL SOUND FILES)
@@ -1519,7 +1521,7 @@
     /* =========================================================================
        4. COMPREHENSIVE CLINICAL & MEDICAL TERMS + ICD-10 DIAGNOSIS DATABASE
        ========================================================================= */
-    const ICD10_DATABASE = [
+    const LEGACY_ICD10_DATABASE = [
       { code: 'A09', term: 'Gastroenteritis', mm: 'အစာအိမ်နှင့်အူလမ်းကြောင်းရောင်ရမ်းခြင်း', tier: 1 },
       { code: 'A15.0', term: 'Pulmonary TB', mm: 'အဆုတ်တီဘီရောဂါ', tier: 2 },
       { code: 'A90', term: 'Dengue Fever', mm: 'သွေးလွန်တုပ်ကွေးရောဂါ', tier: 1 },
@@ -1569,7 +1571,7 @@
       { code: 'Z34.9', term: 'Normal Pregnancy', mm: 'ပုံမှန်ကိုယ်ဝန်ဆောင်စောင့်ရှောက်မှု', tier: 2 }
     ];
 
-    const CLINICAL_TERMS_DATABASE = [
+    const LEGACY_CLINICAL_TERMS_DATABASE = [
       { text: 'Amoxicillin 500mg', sub: 'Antibiotic Capsule — ပဋိဇီဝဆေး', tier: 1 },
       { text: 'Paracetamol 500mg', sub: 'Analgesic / Antipyretic — အဖျားကျအကိုက်အခဲပျောက်ဆေး', tier: 1 },
       { text: 'Metformin 850mg', sub: 'Oral Antidiabetic — ဆီးချိုသောက်ဆေး', tier: 1 },
@@ -1622,7 +1624,7 @@
       { text: 'Platelet Count', sub: 'Thrombocyte Level — သွေးမွှားဥပမာဏ', tier: 2 }
     ];
 
-    const CLINICAL_SENTENCES_DATABASE = [
+    const LEGACY_CLINICAL_SENTENCES_DATABASE = [
       { text: 'Take Paracetamol 500mg for fever.', sub: 'Antipyretic instruction — အဖျားကျဆေးသောက်ရန်', tier: 1 },
       { text: 'Check blood pressure every four hours.', sub: 'Vitals monitoring order — ၄ နာရီတစ်ကြိမ် သွေးပေါင်တိုင်းရန်', tier: 1 },
       { text: 'Start oral rehydration salts today.', sub: 'Fluid therapy order — ဓာတ်ဆားရည်တိုက်ရန်', tier: 1 },
@@ -1637,7 +1639,7 @@
       { text: 'Confirm no known drug allergy.', sub: 'Medication safety check — ဆေးဓာတ်မတည့်မှုရှိမရှိ စစ်ဆေးရန်', tier: 2 }
     ];
 
-    const MYANMAR_CLINICAL_DATABASE = [
+    const LEGACY_MYANMAR_CLINICAL_DATABASE = [
       { text: 'သွေးတိုးရောဂါ', sub: 'Hypertension (I10)', tier: 1 },
       { text: 'ဆီးချိုရောဂါ', sub: 'Diabetes Mellitus (E11.9)', tier: 1 },
       { text: 'ငှက်ဖျားရောဂါ', sub: 'Malaria (B50.9)', tier: 1 },
@@ -1681,6 +1683,14 @@
       { text: 'ကိုယ်ဝန်ဆိပ်တက်ခြင်း', sub: 'Pre-eclampsia (O14.9)', tier: 3 },
       { text: 'မီးဖွားခန်း', sub: 'Delivery / Labor Room', tier: 1 }
     ];
+
+    const ICD10_DATABASE = window.WHO_ICD10_DATABASE || LEGACY_ICD10_DATABASE;
+    const CLINICAL_TERMS_DATABASE =
+      window.CLINICAL_TERMS_DATABASE || LEGACY_CLINICAL_TERMS_DATABASE;
+    const CLINICAL_SENTENCES_DATABASE =
+      window.CLINICAL_SENTENCES_DATABASE || LEGACY_CLINICAL_SENTENCES_DATABASE;
+    const MYANMAR_CLINICAL_DATABASE =
+      window.MYANMAR_CLINICAL_DATABASE || LEGACY_MYANMAR_CLINICAL_DATABASE;
 
     /* =========================================================================
        5. PYIDAUNGSU / MYANMAR3 UNICODE PHYSICAL KEYBOARD MAP

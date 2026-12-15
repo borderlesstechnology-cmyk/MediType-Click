@@ -2,7 +2,7 @@ MediType & Click — Clinical Typing & ICD-10 Arcade
 
 MediType & Click is an open-source, zero-dependency clinical typing, Pyidaungsu Myanmar Unicode, and EHR mouse-precision training web application built by Borderless Technology.
 
-Designed for doctors, nurses, medical coders, clinic receptionists, and healthcare trainees, the entire application runs in a single self-contained HTML file with offline-capable local progress tracking and CSV export.
+Designed for doctors, nurses, medical coders, clinic receptionists, and healthcare trainees, the application runs entirely offline with local data files, local progress tracking, and CSV export.
 
 Key Features
 
@@ -13,6 +13,8 @@ MedDrop Capsules: Type falling ICD-10 diagnosis codes, clinical pharmacology ter
 Point & Chart Defense: Combine single-click and double-click target locking with rapid clinical text entry under a 60-second shift timer.
 
 Ambulance Dispatch Sprint: Race head-to-head against a Rival Ambulance across 5-term clinical dispatch legs calibrated to Intern, Nurse, or Specialist speed.
+
+WHO ICD-10 & Clinical Reference Browser: Search the complete WHO ICD-10 Version 2019 classification (10,673 leaf codes), plus expanded common clinical terms, sentences, and Myanmar Unicode terms.
 
 English Board Lab
 
@@ -37,7 +39,10 @@ Local staff ID & XP tracking (localStorage), detailed post-round analytics (CPM,
 Project Structure
 
 .
-├── index.html   # Complete self-contained web application
+├── index.html   # Main web application
+├── data/
+│   ├── who-icd10-2019.js       # Complete WHO ICD-10 2019 leaf-code catalog
+│   └── clinical-training.js    # Curated clinical terms, sentences, and Myanmar terms
 ├── LICENSE      # MIT License (Copyright (c) 2026 Borderless Technology)
 └── README.md    # Project documentation
 
@@ -46,11 +51,11 @@ Quick Start & Deployment
 
 Run Locally
 
-No build tools, package managers, or backend servers are required. Simply open index.html in any modern web browser (Chrome, Edge, Firefox, Safari).
+No build tools, package managers, or backend servers are required. Keep the `data` folder beside `index.html`, then open `index.html` in any modern web browser (Chrome, Edge, Firefox, Safari).
 
 Deploy on Vercel
 
-Push index.html, LICENSE, and README.md to a public GitHub repository (or run npx vercel --prod directly inside the folder).
+Push index.html, the data folder, LICENSE, and README.md to a public GitHub repository (or run npx vercel --prod directly inside the folder).
 
 Import the repository in Vercel with Framework Preset set to Other and leave the build command and output directory blank.
 
