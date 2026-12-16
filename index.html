@@ -111,6 +111,19 @@
       animation: capsulePop 0.22s ease-out forwards;
     }
 
+    .platform-icon {
+      width: 1em;
+      height: 1em;
+      display: inline-block;
+      flex: 0 0 auto;
+      vertical-align: -0.125em;
+      fill: currentColor;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     @keyframes levelUpBanner {
       0% { transform: translate(-50%, 16px) scale(0.8); opacity: 0; }
       18% { transform: translate(-50%, 0) scale(1.06); opacity: 1; }
@@ -201,6 +214,53 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
 
+  <!-- Platform-independent icon sprite; avoids OS/browser emoji rendering differences -->
+  <svg aria-hidden="true" class="absolute w-0 h-0 overflow-hidden" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="icon-heart" viewBox="0 0 24 24">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="icon-heart-empty" viewBox="0 0 24 24">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" fill="none" stroke="currentColor" stroke-width="2"/>
+      </symbol>
+      <symbol id="icon-capsule" viewBox="0 0 24 24">
+        <path d="M8.5 21a6.5 6.5 0 0 1-4.6-11.1l5.9-5.9a6.5 6.5 0 1 1 9.2 9.2l-5.9 5.9A6.5 6.5 0 0 1 8.5 21z" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M7.7 17.3l9.6-9.6M7.7 17.3l4.8 4.8M17.3 7.7l-4.8-4.8" fill="none" stroke="currentColor" stroke-width="2"/>
+      </symbol>
+      <symbol id="icon-volume" viewBox="0 0 24 24">
+        <path d="M11 5L6 9H2v6h4l5 4V5zm4.5 3.5a5 5 0 0 1 0 7M18 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/>
+      </symbol>
+      <symbol id="icon-muted" viewBox="0 0 24 24">
+        <path d="M11 5L6 9H2v6h4l5 4V5zm5 4l6 6m0-6l-6 6" fill="none" stroke="currentColor" stroke-width="2"/>
+      </symbol>
+      <symbol id="icon-expand" viewBox="0 0 24 24">
+        <path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5" fill="none" stroke="currentColor" stroke-width="2"/>
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24">
+        <path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2"/>
+      </symbol>
+      <symbol id="icon-keyboard" viewBox="0 0 24 24">
+        <rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M7 16h10" fill="none" stroke="currentColor" stroke-width="2"/>
+      </symbol>
+      <symbol id="icon-mouse" viewBox="0 0 24 24">
+        <rect x="6" y="2" width="12" height="20" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M12 2v6" fill="none" stroke="currentColor" stroke-width="2"/>
+      </symbol>
+      <symbol id="icon-target" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="icon-ambulance" viewBox="0 0 24 24">
+        <path d="M3 6h11v11H3V6zm11 4h4l3 3v4h-7v-7zM7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm10 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 9v5m-2.5-2.5h5" fill="none" stroke="currentColor" stroke-width="2"/>
+      </symbol>
+      <symbol id="icon-rocket" viewBox="0 0 24 24">
+        <path d="M14 5c3-3 6-2 6-2s1 3-2 6l-5 5-5-5 6-4zm-1 9l-4 4m-2-6l-4 4m8-2l-4 4" fill="none" stroke="currentColor" stroke-width="2"/>
+      </symbol>
+    </defs>
+  </svg>
+
   <!-- Toast Notification Banner -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -240,7 +300,7 @@
 
         <!-- Web Audio Toggle -->
         <button id="audio-toggle-btn" onclick="toggleAudio()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-semibold transition" title="Toggle Sound Effects">
-          <span id="audio-icon">🔊</span>
+          <svg id="audio-icon" class="platform-icon" aria-hidden="true"><use href="#icon-volume"></use></svg>
           <span class="hidden sm:inline" id="audio-label">SFX On</span>
         </button>
 
@@ -256,7 +316,7 @@
 
         <!-- Full Screen Toggle -->
         <button id="btn-toggle-fullscreen" type="button" aria-pressed="false" onclick="toggleFullScreenMode()" title="Toggle Full Screen (Esc to exit)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-semibold transition">
-          <span id="fullscreen-icon" aria-hidden="true">⛶</span>
+          <svg id="fullscreen-icon" class="platform-icon" aria-hidden="true"><use href="#icon-expand"></use></svg>
           <span id="fullscreen-label">Full Screen</span>
         </button>
 
@@ -273,19 +333,19 @@
     <!-- Primary 4-Tab Navigation Bar -->
     <nav class="app-shell-container max-w-7xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto border-t border-slate-100">
       <button onclick="switchTab('arcade')" id="tab-arcade" class="nav-tab px-6 py-4 text-xl font-bold border-b-2 border-teal-600 text-teal-700 whitespace-nowrap flex items-center gap-2">
-        <span>🎮</span>
+        <svg class="platform-icon" aria-hidden="true"><use href="#icon-target"></use></svg>
         <span data-i18n="navArcade">Typing Tutor Arcade</span>
       </button>
       <button onclick="switchTab('typing')" id="tab-typing" class="nav-tab px-6 py-4 text-xl font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-2">
-        <span>⌨️</span>
+        <svg class="platform-icon" aria-hidden="true"><use href="#icon-keyboard"></use></svg>
         <span data-i18n="navTyping">Myanmar Keyboard Lab</span>
       </button>
       <button onclick="switchTab('english')" id="tab-english" class="nav-tab px-6 py-4 text-xl font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-2">
-        <span>🔤</span>
+        <svg class="platform-icon" aria-hidden="true"><use href="#icon-keyboard"></use></svg>
         <span data-i18n="navEnglish">English Keyboard Lab</span>
       </button>
       <button onclick="switchTab('mouse')" id="tab-mouse" class="nav-tab px-6 py-4 text-xl font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-2">
-        <span>🖱️</span>
+        <svg class="platform-icon" aria-hidden="true"><use href="#icon-mouse"></use></svg>
         <span data-i18n="navMouse">Mouse Precision Drills</span>
       </button>
     </nav>
@@ -303,13 +363,13 @@
         <!-- Game Mode Selector -->
         <div class="flex flex-wrap items-center gap-1.5">
           <button onclick="selectArcadeGame('meddrop')" id="game-tab-meddrop" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-teal-600 text-white shadow-2xs transition flex items-center gap-1.5">
-            <span>💊</span> <span data-i18n="game1Title">1. MedDrop Capsules</span>
+            <svg class="platform-icon" aria-hidden="true"><use href="#icon-capsule"></use></svg> <span data-i18n="game1Title">1. MedDrop Capsules</span>
           </button>
           <button onclick="selectArcadeGame('defense')" id="game-tab-defense" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
-            <span>🎯</span> <span data-i18n="game2Title">2. Point & Chart Defense</span>
+            <svg class="platform-icon" aria-hidden="true"><use href="#icon-target"></use></svg> <span data-i18n="game2Title">2. Point & Chart Defense</span>
           </button>
           <button onclick="selectArcadeGame('sprint')" id="game-tab-sprint" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
-            <span>🚑</span> <span data-i18n="game3Title">3. Ambulance Dispatch Sprint</span>
+            <svg class="platform-icon" aria-hidden="true"><use href="#icon-ambulance"></use></svg> <span data-i18n="game3Title">3. Ambulance Dispatch Sprint</span>
           </button>
         </div>
 
@@ -382,7 +442,9 @@
           <div class="flex items-center gap-3">
             <div class="flex items-center gap-1" title="Ward Lives">
               <span class="text-xs font-semibold text-slate-500 mr-1 hidden sm:inline">Lives:</span>
-              <span id="md-lives" class="text-base sm:text-lg tracking-wider">❤️❤️❤️❤️❤️</span>
+              <span id="md-lives" class="inline-flex items-center gap-1 text-base sm:text-lg text-rose-500">
+                <svg class="platform-icon"><use href="#icon-heart"></use></svg><svg class="platform-icon"><use href="#icon-heart"></use></svg><svg class="platform-icon"><use href="#icon-heart"></use></svg><svg class="platform-icon"><use href="#icon-heart"></use></svg><svg class="platform-icon"><use href="#icon-heart"></use></svg>
+              </span>
             </div>
 
             <!-- Start Button -->
@@ -424,7 +486,7 @@
           <!-- Start Overlay -->
           <div id="md-overlay" class="absolute inset-0 bg-slate-900/85 backdrop-blur-xs flex items-center justify-center p-6 z-20">
             <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center shadow-xl space-y-4">
-              <div class="text-4xl">💊</div>
+              <svg class="platform-icon mx-auto w-12 h-12 text-emerald-600" aria-hidden="true"><use href="#icon-capsule"></use></svg>
               <h3 id="md-overlay-title" class="text-xl font-extrabold text-slate-900">MedDrop Capsules — ICD-10 & Clinical</h3>
               <p id="md-overlay-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Type falling ICD-10 codes and medical terms before they cross the red Triage Line. Every <strong>5 cleared terms</strong> advances your <strong>Level</strong>, boosts your score multiplier, and unlocks higher-complexity codes!
@@ -982,7 +1044,9 @@
 
           <div data-bin="routine" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="handleDrop(event, 'routine')" onclick="handleBinClick('routine')"
                class="triage-bin rounded-2xl border-2 border-dashed border-emerald-400 bg-emerald-50/70 p-5 text-center transition cursor-pointer min-h-[150px] flex flex-col items-center justify-center">
-            <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl mb-2">💊</div>
+            <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-2">
+              <svg class="platform-icon w-5 h-5" aria-hidden="true"><use href="#icon-capsule"></use></svg>
+            </div>
             <h5 class="font-bold text-emerald-900 text-sm">Routine (Green)</h5>
             <p class="text-xs text-emerald-700 mt-1">Stable follow-ups & chronic medication refills</p>
             <div id="bin-count-routine" class="mt-2 text-xs font-mono font-bold text-emerald-800">0 patients</div>
@@ -1259,7 +1323,8 @@
 
     function toggleAudio() {
       audioEnabled = !audioEnabled;
-      document.getElementById('audio-icon').textContent = audioEnabled ? '🔊' : '🔇';
+      const icon = document.getElementById('audio-icon');
+      icon.innerHTML = `<use href="${audioEnabled ? '#icon-volume' : '#icon-muted'}"></use>`;
       document.getElementById('audio-label').textContent = audioEnabled ? 'SFX On' : 'Muted';
       if (audioEnabled) playSound('tick');
     }
@@ -1371,7 +1436,7 @@
         btn.classList.toggle('hover:bg-slate-200', !active);
       }
       if (icon) {
-        icon.textContent = active ? '✕' : '⛶';
+        icon.innerHTML = `<use href="${active ? '#icon-close' : '#icon-expand'}"></use>`;
       }
       if (label) {
         label.textContent = active ? 'Exit Full Screen' : 'Full Screen';
@@ -3022,7 +3087,11 @@
 
       document.getElementById('md-score').textContent = mdState.score;
       document.getElementById('md-combo').textContent = mdState.streak;
-      document.getElementById('md-lives').textContent = '❤️'.repeat(Math.max(0, mdState.lives)) + '🖤'.repeat(Math.max(0, 5 - mdState.lives));
+      const lives = Math.max(0, mdState.lives);
+      const emptyLives = Math.max(0, 5 - lives);
+      document.getElementById('md-lives').innerHTML =
+        '<svg class="platform-icon" aria-label="Remaining life"><use href="#icon-heart"></use></svg>'.repeat(lives) +
+        '<svg class="platform-icon text-slate-400" aria-label="Lost life"><use href="#icon-heart-empty"></use></svg>'.repeat(emptyLives);
 
       const mins = Math.max(0.03, (performance.now() - mdState.startTime) / 60000);
       const cpm = Math.round(mdState.charsCorrect / mins);
