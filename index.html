@@ -111,6 +111,47 @@
       animation: capsulePop 0.22s ease-out forwards;
     }
 
+    @keyframes balloonPopSquash {
+      0% { transform: scale(1); opacity: 1; }
+      35% { transform: scale(1.24, 0.82); opacity: 1; }
+      72% { transform: scale(0.72, 1.22); opacity: 0.9; }
+      100% { transform: scale(1.55, 1.55); opacity: 0; }
+    }
+    .balloon-pop-body {
+      animation: balloonPopSquash 0.28s cubic-bezier(0.18, 0.84, 0.44, 1) forwards;
+      transform-origin: center center;
+    }
+
+    @keyframes balloonPopRing {
+      0% { transform: translate(-50%, -50%) scale(0.25); opacity: 0.85; }
+      100% { transform: translate(-50%, -50%) scale(1.7); opacity: 0; }
+    }
+    .balloon-pop-ring {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      border: 4px solid currentColor;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: balloonPopRing 0.42s ease-out forwards;
+    }
+
+    @keyframes balloonPopFragment {
+      0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% {
+        transform: translate(calc(-50% + var(--fragment-x)), calc(-50% + var(--fragment-y))) rotate(var(--fragment-rotate)) scale(0.35);
+        opacity: 0;
+      }
+    }
+    .balloon-pop-fragment {
+      position: absolute;
+      width: 9px;
+      height: 14px;
+      border-radius: 55% 55% 45% 45%;
+      pointer-events: none;
+      animation: balloonPopFragment 0.48s cubic-bezier(0.17, 0.67, 0.32, 1) forwards;
+    }
+
     .platform-icon {
       width: 1em;
       height: 1em;
@@ -334,19 +375,19 @@
     <nav class="app-shell-container max-w-7xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto border-t border-slate-100">
       <button onclick="switchTab('arcade')" id="tab-arcade" class="nav-tab px-6 py-4 text-xl font-bold border-b-2 border-teal-600 text-teal-700 whitespace-nowrap flex items-center gap-2">
         <svg class="platform-icon" aria-hidden="true"><use href="#icon-target"></use></svg>
-        <span data-i18n="navArcade">Typing Tutor Arcade</span>
+        <span data-i18n="navArcade">Typing Games</span>
       </button>
       <button onclick="switchTab('typing')" id="tab-typing" class="nav-tab px-6 py-4 text-xl font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-2">
         <svg class="platform-icon" aria-hidden="true"><use href="#icon-keyboard"></use></svg>
-        <span data-i18n="navTyping">Myanmar Keyboard Lab</span>
+        <span data-i18n="navTyping">Myanmar Keyboard Practice</span>
       </button>
       <button onclick="switchTab('english')" id="tab-english" class="nav-tab px-6 py-4 text-xl font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-2">
         <svg class="platform-icon" aria-hidden="true"><use href="#icon-keyboard"></use></svg>
-        <span data-i18n="navEnglish">English Keyboard Lab</span>
+        <span data-i18n="navEnglish">English Keyboard Practice</span>
       </button>
       <button onclick="switchTab('mouse')" id="tab-mouse" class="nav-tab px-6 py-4 text-xl font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-2">
         <svg class="platform-icon" aria-hidden="true"><use href="#icon-mouse"></use></svg>
-        <span data-i18n="navMouse">Mouse Precision Drills</span>
+        <span data-i18n="navMouse">Mouse Games</span>
       </button>
     </nav>
   </header>
@@ -912,7 +953,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- TAB 4: MOUSE PRECISION DRILLS (3 SUB-MODES)                           -->
+    <!-- TAB 4: MOUSE PRECISION DRILLS (4 SUB-MODES)                           -->
     <!-- ===================================================================== -->
     <section id="view-mouse" class="hidden space-y-5">
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
@@ -925,6 +966,9 @@
           </button>
           <button onclick="setMouseMode('triage')" id="mouse-tab-triage" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
             🗂️ <span data-i18n="mouseModeC">C. Triage Drag & Drop</span>
+          </button>
+          <button onclick="setMouseMode('balloon')" id="mouse-tab-balloon" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            🎈 <span data-i18n="mouseModeD">D. Balloon Catch</span>
           </button>
         </div>
         <div class="text-xs text-slate-500 font-medium">
@@ -968,6 +1012,43 @@
             <button onclick="startPrecisionDrill()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow">
               Start Drill Now
             </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DRILL D: RISING BALLOON CATCH -->
+      <div id="mouse-panel-balloon" class="hidden bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-slate-100">
+          <div>
+            <h4 class="font-bold text-slate-900 text-base">Balloon Catch</h4>
+            <p class="text-xs text-slate-500">Pop each balloon with the click shown on it. Balloons rise faster as your level increases.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 font-mono text-sm">
+            <div>Level: <span id="balloon-level" class="font-bold text-teal-700">1</span></div>
+            <div>Speed: <span id="balloon-speed" class="font-bold text-slate-700">55px/s</span></div>
+            <div>Score: <span id="balloon-score" class="font-bold text-indigo-700">0</span></div>
+            <div>Popped: <span id="balloon-popped" class="font-bold text-emerald-600">0</span></div>
+            <div>Missed: <span id="balloon-missed" class="font-bold text-rose-600">0</span></div>
+            <div>Time: <span id="balloon-timer" class="font-bold text-slate-900">60s</span></div>
+            <button id="balloon-start-btn" onclick="startBalloonGame()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-sans text-xs font-bold shadow-2xs transition">
+              Start 60s Game
+            </button>
+          </div>
+        </div>
+
+        <div id="balloon-arena" oncontextmenu="return false;" class="relative w-full h-[380px] bg-gradient-to-t from-sky-100 to-white rounded-xl border-2 border-dashed border-sky-300 overflow-hidden select-none cursor-crosshair">
+          <div id="balloon-levelup-layer" class="absolute inset-0 pointer-events-none z-30"></div>
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div class="text-center max-w-md px-4">
+              <div class="text-5xl mb-2">🎈</div>
+              <h4 class="font-bold text-slate-800 text-base">Catch the Rising Balloons</h4>
+              <p class="text-xs text-slate-500 mt-1 mb-4">
+                <strong>1x</strong> = single left-click, <strong>2x</strong> = double left-click, <strong>R</strong> = right-click.
+              </p>
+              <button onclick="startBalloonGame()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow pointer-events-auto">
+                Start Balloon Game
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1080,7 +1161,7 @@
           <strong id="res-score" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</strong>
         </div>
         <div class="bg-teal-50 border border-teal-200 rounded-xl p-3 text-center">
-          <span class="text-[11px] font-sans font-bold uppercase text-teal-700 block">Typing Speed</span>
+          <span id="res-speed-label" class="text-[11px] font-sans font-bold uppercase text-teal-700 block">Typing Speed</span>
           <strong id="res-speed" class="text-lg sm:text-xl font-extrabold text-teal-800">0 CPM</strong>
           <span id="res-wpm" class="text-[11px] text-teal-600 block">0 WPM</span>
         </div>
@@ -1097,8 +1178,8 @@
 
       <!-- Detailed Metrics Breakdown -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs font-mono">
-        <div><span class="text-slate-500 font-sans block">Terms Cleared</span><strong id="res-cleared" class="text-sm text-slate-900">0</strong></div>
-        <div><span class="text-slate-500 font-sans block">Total Keystrokes</span><strong id="res-keys" class="text-sm text-slate-900">0</strong></div>
+        <div><span id="res-cleared-label" class="text-slate-500 font-sans block">Terms Cleared</span><strong id="res-cleared" class="text-sm text-slate-900">0</strong></div>
+        <div><span id="res-keys-label" class="text-slate-500 font-sans block">Total Keystrokes</span><strong id="res-keys" class="text-sm text-slate-900">0</strong></div>
         <div><span class="text-slate-500 font-sans block">Errors Made</span><strong id="res-errors" class="text-sm text-rose-600">0</strong></div>
         <div><span class="text-slate-500 font-sans block">Elapsed Time</span><strong id="res-time" class="text-sm text-slate-900">0.0s</strong></div>
       </div>
@@ -1115,7 +1196,7 @@
 
       <!-- Terms & ICD-10 Codes Cleared -->
       <div class="space-y-1.5">
-        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Terms & ICD-10 Codes Cleared</h4>
+        <h4 id="res-cleared-list-heading" class="text-xs font-bold uppercase tracking-wider text-slate-500">Terms & ICD-10 Codes Cleared</h4>
         <div id="res-cleared-list" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto clinical-scroll p-2.5 rounded-xl bg-slate-50 border border-slate-200 myanmar-text text-xs">
           <!-- Tags populated via JS -->
         </div>
@@ -1123,7 +1204,7 @@
 
       <!-- Keys to Practice -->
       <div class="space-y-1.5">
-        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Keys to Practice (Missed Characters)</h4>
+        <h4 id="res-missed-keys-heading" class="text-xs font-bold uppercase tracking-wider text-slate-500">Keys to Practice (Missed Characters)</h4>
         <div id="res-missed-keys" class="flex flex-wrap gap-1.5 p-2.5 rounded-xl bg-rose-50/60 border border-rose-200/80 myanmar-text text-xs">
           <!-- Tags populated via JS -->
         </div>
@@ -1337,16 +1418,17 @@
         appTitle: "MediType & Click",
         appSubtitle: "Offline Mouse Control, ICD-10 Coding & Pyidaungsu Myanmar Typing",
         exportCsv: "Export CSV",
-        navArcade: "Typing Tutor Arcade",
-        navTyping: "Myanmar Keyboard Lab",
-        navEnglish: "English Keyboard Lab",
-        navMouse: "Mouse Precision Drills",
+        navArcade: "Typing Games",
+        navTyping: "Myanmar Keyboard Practice",
+        navEnglish: "English Keyboard Practice",
+        navMouse: "Mouse Games",
         game1Title: "1. MedDrop Capsules",
         game2Title: "2. Point & Chart Defense",
         game3Title: "3. Ambulance Dispatch Sprint",
         mouseModeA: "A. Multi-Button Target Grid",
         mouseModeB: "B. 25-Patient Roster Lookup",
-        mouseModeC: "C. Triage Drag & Drop"
+        mouseModeC: "C. Triage Drag & Drop",
+        mouseModeD: "D. Balloon Catch"
       },
       mm: {
         appTitle: "MediType & Click",
@@ -1361,7 +1443,8 @@
         game3Title: "၃။ လူနာတင်ယာဉ် အမြန်ပြိုင်ပွဲ",
         mouseModeA: "က။ ခလုတ်ငယ်များ တိကျစွာနှိပ်ခြင်း",
         mouseModeB: "ခ။ လူနာ ၂၅ ဦးစာရင်း ရှာဖွေခြင်း",
-        mouseModeC: "ဂ။ လူနာအမျိုးအစားခွဲ ဆွဲထည့်ခြင်း"
+        mouseModeC: "ဂ။ လူနာအမျိုးအစားခွဲ ဆွဲထည့်ခြင်း",
+        mouseModeD: "ဃ။ ပူပေါက်ဂိမ်း"
       }
     };
 
@@ -2276,7 +2359,8 @@
     function showLevelChoiceModal(gameId, level) {
       pendingLevelChoiceGameId = gameId;
       levelChoicePausedAt = performance.now();
-      stopAllArcadeLoops();
+      if (gameId === 'balloon') pauseBalloonGameForLevelChoice();
+      else stopAllArcadeLoops();
       document.getElementById('level-choice-title').textContent = `Level ${level} Reached`;
       const modal = document.getElementById('level-choice-modal');
       modal.classList.remove('hidden');
@@ -2400,6 +2484,8 @@
           }, 250);
         }
         document.getElementById('sp-input-box').focus();
+      } else if (gameId === 'balloon') {
+        resumeBalloonGameAfterLevelChoice();
       }
     }
 
@@ -2414,6 +2500,7 @@
       if (gameId === 'meddrop') finishMedDropSession('Stopped');
       else if (gameId === 'defense') finishDefenseSession('Stopped');
       else if (gameId === 'sprint') finishSprintSession('Stopped');
+      else if (gameId === 'balloon') endBalloonGame('Stopped');
     }
 
     function selectArcadeGame(gameName) {
@@ -2492,20 +2579,26 @@
       document.getElementById('res-subtitle').textContent = `Track: ${summary.trackLabel} • Reached Level ${summary.level} (${summary.multiplier.toFixed(1)}x)`;
 
       document.getElementById('res-score').textContent = summary.score;
-      document.getElementById('res-speed').textContent = `${summary.cpm} CPM`;
-      document.getElementById('res-wpm').textContent = `${summary.wpm} WPM`;
+      document.getElementById('res-speed-label').textContent = summary.speedLabel || 'Typing Speed';
+      document.getElementById('res-speed').textContent = summary.speedValue || `${summary.cpm} CPM`;
+      document.getElementById('res-wpm').textContent = summary.secondarySpeedValue || `${summary.wpm} WPM`;
       document.getElementById('res-acc').textContent = `${summary.accuracy}%`;
       document.getElementById('res-streak').textContent = summary.bestStreak;
       document.getElementById('res-level').textContent = `Level ${summary.level}`;
 
-      document.getElementById('res-cleared').textContent = summary.clearedItems.length;
+      document.getElementById('res-cleared').textContent = summary.clearedCount ?? summary.clearedItems.length;
       document.getElementById('res-keys').textContent = summary.totalKeystrokes;
       document.getElementById('res-errors').textContent = summary.errors;
       document.getElementById('res-time').textContent = `${summary.elapsedSec.toFixed(1)}s`;
 
       const clearedBox = document.getElementById('res-cleared-list');
+      const isBalloonSummary = summary.gameId === 'balloon';
+      document.getElementById('res-cleared-label').textContent = isBalloonSummary ? 'Balloons Popped' : 'Terms Cleared';
+      document.getElementById('res-keys-label').textContent = isBalloonSummary ? 'Clicks Made' : 'Total Keystrokes';
+      document.getElementById('res-cleared-list-heading').textContent = isBalloonSummary ? 'Balloons Popped' : 'Terms & ICD-10 Codes Cleared';
+      document.getElementById('res-missed-keys-heading').textContent = isBalloonSummary ? 'Click Mistakes' : 'Keys to Practice (Missed Characters)';
       if (summary.clearedItems.length === 0) {
-        clearedBox.innerHTML = `<span class="text-slate-400 italic">No terms completed before stopping.</span>`;
+        clearedBox.innerHTML = `<span class="text-slate-400 italic">${isBalloonSummary ? 'No balloons popped before stopping.' : 'No terms completed before stopping.'}</span>`;
       } else {
         clearedBox.innerHTML = summary.clearedItems.map(item =>
           `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold">${item}</span>`
@@ -2515,7 +2608,7 @@
       const missedBox = document.getElementById('res-missed-keys');
       const missedEntries = Object.entries(summary.missedKeys || {}).sort((a, b) => b[1] - a[1]);
       if (missedEntries.length === 0) {
-        missedBox.innerHTML = `<span class="text-emerald-700 font-semibold">Zero missed keys — 100% clean accuracy!</span>`;
+        missedBox.innerHTML = `<span class="text-emerald-700 font-semibold">${isBalloonSummary ? 'Zero wrong clicks — 100% clean accuracy!' : 'Zero missed keys — 100% clean accuracy!'}</span>`;
       } else {
         missedBox.innerHTML = missedEntries.slice(0, 12).map(([ch, count]) =>
           `<span class="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-800 font-mono font-bold">${ch === ' ' ? 'Space' : ch} <span class="text-rose-500 text-[10px]">(×${count})</span></span>`
@@ -2581,7 +2674,7 @@
       ctx.fillText('FINAL SCORE', 78, 325);
 
       const metrics = [
-        ['WPM', `${summary.wpm} WPM`],
+        [summary.scoreMetricLabel || 'WPM', summary.scoreMetricValue || `${summary.wpm} WPM`],
         ['ACCURACY', `${summary.accuracy}%`],
         ['STREAK', String(summary.bestStreak)],
         ['LEVEL', String(summary.level)]
@@ -2720,6 +2813,7 @@
       const rivalText = summary.rivalOutcome
         ? ` Rival Ambulance: ${summary.rivalOutcome}.`
         : '';
+      if (summary.challengeText) return summary.challengeText;
       return `${nickname} scored ${summary.score} in ${summary.gameTitle} — ${summary.wpm} WPM, ${summary.accuracy}% accuracy.${rivalText} Can you beat my score?`;
     }
 
@@ -2751,6 +2845,7 @@
       if (lastCompletedGameId === 'meddrop') startMedDrop();
       else if (lastCompletedGameId === 'defense') startDefenseGame();
       else if (lastCompletedGameId === 'sprint') startSprintRace();
+      else if (lastCompletedGameId === 'balloon') startBalloonGame();
     }
 
     /* =========================================================================
@@ -4412,7 +4507,7 @@
        12. TAB 4: MOUSE PRECISION DRILLS
        ========================================================================= */
     function setMouseMode(mode) {
-      ['precision', 'roster', 'triage'].forEach(m => {
+      ['precision', 'roster', 'triage', 'balloon'].forEach(m => {
         document.getElementById(`mouse-panel-${m}`).classList.add('hidden');
         document.getElementById(`mouse-tab-${m}`).className =
           'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
@@ -4423,6 +4518,8 @@
 
       if (mode === 'roster') initRosterDrill();
       if (mode === 'triage') initTriageDrill();
+      if (mode === 'balloon') initBalloonGame();
+      if (mode !== 'balloon' && balloonState.active) stopBalloonGame();
     }
 
     // --- DRILL A: MULTI-BUTTON TARGET GRID ---
@@ -4548,6 +4645,344 @@
       if (precState.hits > 0) {
         logTrainingSession('Mouse: Multi-Button Grid', `${precState.hits} hits (${avgRt}ms)`, acc, 60);
       }
+    }
+
+    // --- DRILL D: RISING BALLOON CATCH ---
+    let balloonState = {
+      active: false,
+      timeLeft: 60,
+      popped: 0,
+      missed: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      level: 1,
+      balloons: [],
+      timerInterval: null,
+      animationFrame: null,
+      lastFrameTime: 0,
+      nextSpawnAt: 0
+    };
+
+    function getBalloonSpeed(level) {
+      return 55 + ((level - 1) * 16);
+    }
+
+    function getBalloonSpawnDelay(level) {
+      return Math.max(450, 1450 - ((level - 1) * 90));
+    }
+
+    function clearBalloonTimers() {
+      clearInterval(balloonState.timerInterval);
+      cancelAnimationFrame(balloonState.animationFrame);
+      balloonState.timerInterval = null;
+      balloonState.animationFrame = null;
+    }
+
+    function initBalloonGame() {
+      clearBalloonTimers();
+      balloonState = {
+        active: false,
+        timeLeft: 60,
+        popped: 0,
+        missed: 0,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        level: 1,
+        balloons: [],
+        timerInterval: null,
+        animationFrame: null,
+        lastFrameTime: 0,
+        nextSpawnAt: 0
+      };
+      updateBalloonHud();
+      document.getElementById('balloon-start-btn').textContent = 'Start 60s Game';
+      document.getElementById('balloon-arena').innerHTML = `
+        <div id="balloon-levelup-layer" class="absolute inset-0 pointer-events-none z-30"></div>
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div class="text-center max-w-md px-4">
+            <div class="text-5xl mb-2">🎈</div>
+            <h4 class="font-bold text-slate-800 text-base">Catch the Rising Balloons</h4>
+            <p class="text-xs text-slate-500 mt-1 mb-4">
+              <strong>1x</strong> = single left-click, <strong>2x</strong> = double left-click, <strong>R</strong> = right-click.
+            </p>
+            <button onclick="startBalloonGame()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow pointer-events-auto">
+              Start Balloon Game
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function startBalloonGame() {
+      clearBalloonTimers();
+      balloonState = {
+        active: true,
+        timeLeft: 60,
+        popped: 0,
+        missed: 0,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        level: 1,
+        balloons: [],
+        timerInterval: null,
+        animationFrame: null,
+        lastFrameTime: performance.now(),
+        nextSpawnAt: performance.now()
+      };
+      document.getElementById('balloon-arena').innerHTML = '<div id="balloon-levelup-layer" class="absolute inset-0 pointer-events-none z-30"></div>';
+      document.getElementById('balloon-start-btn').textContent = 'Restart';
+      updateBalloonHud();
+
+      startBalloonTimer();
+      balloonState.animationFrame = requestAnimationFrame(animateBalloons);
+    }
+
+    function updateBalloonHud() {
+      document.getElementById('balloon-level').textContent = balloonState.level;
+      document.getElementById('balloon-speed').textContent = `${getBalloonSpeed(balloonState.level)}px/s`;
+      document.getElementById('balloon-score').textContent = balloonState.score;
+      document.getElementById('balloon-popped').textContent = balloonState.popped;
+      document.getElementById('balloon-missed').textContent = balloonState.missed;
+      document.getElementById('balloon-timer').textContent = `${balloonState.timeLeft}s`;
+    }
+
+    function spawnBalloon() {
+      if (!balloonState.active) return;
+      const arena = document.getElementById('balloon-arena');
+      const types = [
+        { type: 'left', badge: '1x', label: 'Single left-click', color: '#14b8a6', border: '#0f766e' },
+        { type: 'right', badge: 'R', label: 'Right-click', color: '#fb7185', border: '#be123c' },
+        { type: 'double', badge: '2x', label: 'Double left-click', color: '#818cf8', border: '#4338ca' }
+      ];
+      const chosen = types[Math.floor(Math.random() * types.length)];
+      const button = document.createElement('button');
+      const maxX = Math.max(0, arena.clientWidth - 84);
+      button.type = 'button';
+      button.className = 'absolute w-[74px] h-[94px] p-0 border-0 bg-transparent outline-none';
+      button.style.left = `${Math.floor(Math.random() * (maxX + 1))}px`;
+      button.style.bottom = '-95px';
+      button.setAttribute('aria-label', `${chosen.label} balloon`);
+      button.innerHTML = `
+        <div class="balloon-pop-target relative pointer-events-none">
+          <div class="w-[68px] h-[78px] mx-auto rounded-[50%_50%_45%_45%] border-2 shadow-lg flex items-center justify-center"
+               style="background:${chosen.color}; border-color:${chosen.border};">
+            <span class="text-white text-sm font-mono font-bold drop-shadow">${chosen.badge}</span>
+          </div>
+          <div class="w-px h-3 bg-slate-500 mx-auto"></div>
+          <div class="w-2 h-2 mx-auto border border-slate-500 rotate-45"></div>
+        </div>
+      `;
+      button.onmousedown = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        handleBalloonMouseDown(event, chosen.type, button);
+      };
+      button.ondblclick = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (chosen.type === 'double') popBalloon(button);
+      };
+      button.oncontextmenu = (event) => event.preventDefault();
+
+      arena.appendChild(button);
+      balloonState.balloons.push({ element: button, bottom: -95, speed: getBalloonSpeed(balloonState.level) });
+    }
+
+    function handleBalloonMouseDown(event, requiredType, button) {
+      if (!balloonState.active) return;
+      if (requiredType === 'double') {
+        if (event.button !== 0) registerBalloonMiss('Need Double left-click.');
+        return;
+      }
+      if (requiredType === 'left' && event.button === 0) {
+        popBalloon(button);
+      } else if (requiredType === 'right' && event.button === 2) {
+        popBalloon(button);
+      } else {
+        registerBalloonMiss(`Need ${requiredType === 'right' ? 'Right-click' : 'Single left-click'}.`);
+      }
+    }
+
+    function popBalloon(button) {
+      if (!balloonState.active) return;
+      const idx = balloonState.balloons.findIndex(balloon => balloon.element === button);
+      if (idx === -1) return;
+      balloonState.balloons.splice(idx, 1);
+      createBalloonPopEffect(button);
+      setTimeout(() => button.remove(), 520);
+      balloonState.popped++;
+      balloonState.streak++;
+      balloonState.bestStreak = Math.max(balloonState.bestStreak, balloonState.streak);
+      balloonState.score += 100 * balloonState.level;
+      const nextLevel = Math.min(10, Math.floor(balloonState.popped / 5) + 1);
+      if (nextLevel > balloonState.level) {
+        balloonState.level = nextLevel;
+        balloonState.balloons.forEach(balloon => {
+          balloon.speed = getBalloonSpeed(balloonState.level);
+        });
+        triggerLevelUpEffect('balloon-levelup-layer', balloonState.level, balloonState.level);
+        showLevelChoiceModal('balloon', balloonState.level);
+      }
+      playSound('pop');
+      updateBalloonHud();
+    }
+
+    function createBalloonPopEffect(button) {
+      const arena = document.getElementById('balloon-arena');
+      const buttonRect = button.getBoundingClientRect();
+      const arenaRect = arena.getBoundingClientRect();
+      const centerX = buttonRect.left - arenaRect.left + (buttonRect.width / 2);
+      const centerY = buttonRect.top - arenaRect.top + (buttonRect.height / 2);
+      const color = button.querySelector('[style*="background"]')?.style.background || '#14b8a6';
+
+      const target = button.querySelector('.balloon-pop-target');
+      if (target) target.classList.add('balloon-pop-body');
+
+      const ring = document.createElement('div');
+      ring.className = 'balloon-pop-ring';
+      ring.style.left = `${centerX}px`;
+      ring.style.top = `${centerY}px`;
+      ring.style.color = color;
+      arena.appendChild(ring);
+
+      for (let i = 0; i < 10; i++) {
+        const angle = (Math.PI * 2 * i / 10) + (Math.random() * 0.24);
+        const distance = 42 + (Math.random() * 38);
+        const fragment = document.createElement('div');
+        fragment.className = 'balloon-pop-fragment';
+        fragment.style.left = `${centerX}px`;
+        fragment.style.top = `${centerY}px`;
+        fragment.style.background = color;
+        fragment.style.setProperty('--fragment-x', `${Math.cos(angle) * distance}px`);
+        fragment.style.setProperty('--fragment-y', `${Math.sin(angle) * distance}px`);
+        fragment.style.setProperty('--fragment-rotate', `${Math.round(Math.random() * 240 - 120)}deg`);
+        fragment.style.animationDelay = `${Math.random() * 0.04}s`;
+        arena.appendChild(fragment);
+        setTimeout(() => fragment.remove(), 560);
+      }
+
+      setTimeout(() => ring.remove(), 460);
+    }
+
+    function registerBalloonMiss(message) {
+      balloonState.missed++;
+      balloonState.streak = 0;
+      playSound('error');
+      updateBalloonHud();
+      showToast(message, 'error');
+    }
+
+    function animateBalloons(now) {
+      if (!balloonState.active) return;
+      const deltaSeconds = Math.min(0.05, (now - balloonState.lastFrameTime) / 1000);
+      balloonState.lastFrameTime = now;
+      const arena = document.getElementById('balloon-arena');
+      const escapeY = arena.clientHeight + 110;
+
+      for (let i = balloonState.balloons.length - 1; i >= 0; i--) {
+        const balloon = balloonState.balloons[i];
+        balloon.bottom += balloon.speed * deltaSeconds;
+        balloon.element.style.bottom = `${balloon.bottom}px`;
+        if (balloon.bottom > escapeY) {
+          balloon.element.remove();
+          balloonState.balloons.splice(i, 1);
+          balloonState.missed++;
+          playSound('error');
+          updateBalloonHud();
+        }
+      }
+
+      if (now >= balloonState.nextSpawnAt) {
+        spawnBalloon();
+        balloonState.nextSpawnAt = now + getBalloonSpawnDelay(balloonState.level);
+      }
+      balloonState.animationFrame = requestAnimationFrame(animateBalloons);
+    }
+
+    function stopBalloonGame() {
+      clearBalloonTimers();
+      balloonState.active = false;
+      balloonState.balloons.forEach(balloon => balloon.element.remove());
+      balloonState.balloons = [];
+    }
+
+    function startBalloonTimer() {
+      balloonState.timerInterval = setInterval(() => {
+        balloonState.timeLeft--;
+        updateBalloonHud();
+        if (balloonState.timeLeft <= 0) endBalloonGame();
+      }, 1000);
+    }
+
+    function pauseBalloonGameForLevelChoice() {
+      clearBalloonTimers();
+      balloonState.active = false;
+    }
+
+    function resumeBalloonGameAfterLevelChoice() {
+      if (!balloonState.active) balloonState.active = true;
+      balloonState.lastFrameTime = performance.now();
+      balloonState.nextSpawnAt = performance.now() + 300;
+      startBalloonTimer();
+      balloonState.animationFrame = requestAnimationFrame(animateBalloons);
+    }
+
+    function endBalloonGame(reason = 'Round Complete') {
+      clearBalloonTimers();
+      balloonState.active = false;
+      balloonState.balloons.forEach(balloon => balloon.element.remove());
+      balloonState.balloons = [];
+      const total = balloonState.popped + balloonState.missed;
+      const acc = total === 0 ? 0 : Math.round((balloonState.popped / total) * 100);
+      const elapsedSec = Math.max(0.5, 60 - balloonState.timeLeft);
+      const popsPerMinute = Math.round(balloonState.popped / (elapsedSec / 60));
+      const missedKeys = balloonState.missed > 0 ? { 'Wrong click': balloonState.missed } : {};
+      document.getElementById('balloon-arena').innerHTML = `
+        <div class="absolute inset-0 flex items-center justify-center">
+          <div class="text-center p-6 bg-white rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-3xl mb-1">🎈</div>
+            <h4 class="text-lg font-extrabold text-slate-900">Balloon Catch Complete!</h4>
+            <p class="text-sm text-slate-600 mt-1 font-mono">
+              Popped: ${balloonState.popped} • Missed: ${balloonState.missed} • Level: ${balloonState.level} • Accuracy: ${acc}%
+            </p>
+            <button onclick="startBalloonGame()" class="mt-4 px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold">
+              Play Again
+            </button>
+          </div>
+        </div>
+      `;
+      if (balloonState.popped > 0) {
+        logTrainingSession('Mouse: Balloon Catch', `${balloonState.popped} popped • Level ${balloonState.level}`, acc, 70);
+      }
+
+      openResultsModal({
+        gameId: 'balloon',
+        gameTitle: 'Balloon Catch',
+        reason,
+        trackLabel: 'Mouse Games',
+        level: balloonState.level,
+        multiplier: balloonState.level,
+        score: balloonState.score,
+        cpm: popsPerMinute,
+        wpm: balloonState.popped,
+        accuracy: acc,
+        bestStreak: balloonState.bestStreak,
+        clearedCount: balloonState.popped,
+        clearedItems: balloonState.popped > 0 ? [`${balloonState.popped} balloons popped`] : [],
+        totalKeystrokes: total,
+        errors: balloonState.missed,
+        elapsedSec,
+        missedKeys,
+        speedLabel: 'Pop Rate',
+        speedValue: `${popsPerMinute} Pops/Min`,
+        secondarySpeedValue: `${balloonState.popped} balloons popped`,
+        scoreMetricLabel: 'POP RATE',
+        scoreMetricValue: `${popsPerMinute} Pops/Min`,
+        challengeText: `${challengeNickname || 'MediType Player'} scored ${balloonState.score} in Balloon Catch — ${balloonState.popped} balloons popped at Level ${balloonState.level}, ${acc}% accuracy. Can you beat my score?`
+      });
     }
 
     // --- DRILL B: 25-PATIENT SCROLLABLE ROSTER LOOKUP ---
