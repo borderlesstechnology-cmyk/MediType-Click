@@ -68,10 +68,11 @@ Balloon Catch includes:
 
 - A 60-second timed session.
 - Level increases every 5 popped balloons.
-- Faster rising speed and shorter spawn intervals at higher levels.
+- Slightly faster rising speed and shorter spawn intervals at higher levels.
 - Score and best-streak tracking.
 - A squashing balloon pop, expanding ring, and scattered color fragments.
 - A level-up banner and Continue / Stop popup.
+- Three misses in a level fail the level and stop the session immediately.
 - A shared results and score-sharing modal.
 
 ### Clinical Reference Browser

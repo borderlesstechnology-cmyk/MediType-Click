@@ -1025,10 +1025,11 @@
           </div>
           <div class="flex flex-wrap items-center gap-4 font-mono text-sm">
             <div>Level: <span id="balloon-level" class="font-bold text-teal-700">1</span></div>
-            <div>Speed: <span id="balloon-speed" class="font-bold text-slate-700">55px/s</span></div>
+            <div>Speed: <span id="balloon-speed" class="font-bold text-slate-700">52px/s</span></div>
             <div>Score: <span id="balloon-score" class="font-bold text-indigo-700">0</span></div>
             <div>Popped: <span id="balloon-popped" class="font-bold text-emerald-600">0</span></div>
             <div>Missed: <span id="balloon-missed" class="font-bold text-rose-600">0</span></div>
+            <div>Level Misses: <span id="balloon-level-misses" class="font-bold text-rose-600">0/3</span></div>
             <div>Time: <span id="balloon-timer" class="font-bold text-slate-900">60s</span></div>
             <button id="balloon-start-btn" onclick="startBalloonGame()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-sans text-xs font-bold shadow-2xs transition">
               Start 60s Game
@@ -2567,7 +2568,10 @@
       nicknameInput.value = challengeNickname;
 
       const statusPill = document.getElementById('res-status-pill');
-      if (summary.reason === 'Stopped') {
+      if (summary.reason === 'Level Failed') {
+        statusPill.textContent = '× Level Failed — Session Summary';
+        statusPill.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-rose-100 text-rose-900 mb-1';
+      } else if (summary.reason === 'Stopped') {
         statusPill.textContent = '■ Stopped — Session Summary';
         statusPill.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-900 mb-1';
       } else {
@@ -4653,6 +4657,7 @@
       timeLeft: 60,
       popped: 0,
       missed: 0,
+      levelMisses: 0,
       score: 0,
       streak: 0,
       bestStreak: 0,
@@ -4665,12 +4670,15 @@
     };
 
     function getBalloonSpeed(level) {
-      return 55 + ((level - 1) * 16);
+      return 52 + ((level - 1) * 14);
     }
 
     function getBalloonSpawnDelay(level) {
       return Math.max(450, 1450 - ((level - 1) * 90));
     }
+
+    const BALLOON_LEVEL_MISS_LIMIT = 3;
+    const BALLOON_DOUBLE_CLICK_WINDOW_MS = 650;
 
     function clearBalloonTimers() {
       clearInterval(balloonState.timerInterval);
@@ -4686,6 +4694,7 @@
         timeLeft: 60,
         popped: 0,
         missed: 0,
+        levelMisses: 0,
         score: 0,
         streak: 0,
         bestStreak: 0,
@@ -4722,6 +4731,7 @@
         timeLeft: 60,
         popped: 0,
         missed: 0,
+        levelMisses: 0,
         score: 0,
         streak: 0,
         bestStreak: 0,
@@ -4746,6 +4756,7 @@
       document.getElementById('balloon-score').textContent = balloonState.score;
       document.getElementById('balloon-popped').textContent = balloonState.popped;
       document.getElementById('balloon-missed').textContent = balloonState.missed;
+      document.getElementById('balloon-level-misses').textContent = `${balloonState.levelMisses}/${BALLOON_LEVEL_MISS_LIMIT}`;
       document.getElementById('balloon-timer').textContent = `${balloonState.timeLeft}s`;
     }
 
@@ -4788,13 +4799,19 @@
       button.oncontextmenu = (event) => event.preventDefault();
 
       arena.appendChild(button);
-      balloonState.balloons.push({ element: button, bottom: -95, speed: getBalloonSpeed(balloonState.level) });
+      balloonState.balloons.push({
+        element: button,
+        bottom: -95,
+        speed: getBalloonSpeed(balloonState.level),
+        lastLeftClickAt: 0
+      });
     }
 
     function handleBalloonMouseDown(event, requiredType, button) {
       if (!balloonState.active) return;
       if (requiredType === 'double') {
-        if (event.button !== 0) registerBalloonMiss('Need Double left-click.');
+        if (event.button === 0) registerBalloonDoubleClick(button);
+        else registerBalloonMiss('Need Double left-click.');
         return;
       }
       if (requiredType === 'left' && event.button === 0) {
@@ -4803,6 +4820,20 @@
         popBalloon(button);
       } else {
         registerBalloonMiss(`Need ${requiredType === 'right' ? 'Right-click' : 'Single left-click'}.`);
+      }
+    }
+
+    function registerBalloonDoubleClick(button) {
+      const balloon = balloonState.balloons.find(item => item.element === button);
+      if (!balloon) return;
+
+      const now = performance.now();
+      if (balloon.lastLeftClickAt > 0 &&
+          now - balloon.lastLeftClickAt <= BALLOON_DOUBLE_CLICK_WINDOW_MS) {
+        balloon.lastLeftClickAt = 0;
+        popBalloon(button);
+      } else {
+        balloon.lastLeftClickAt = now;
       }
     }
 
@@ -4820,6 +4851,7 @@
       const nextLevel = Math.min(10, Math.floor(balloonState.popped / 5) + 1);
       if (nextLevel > balloonState.level) {
         balloonState.level = nextLevel;
+        balloonState.levelMisses = 0;
         balloonState.balloons.forEach(balloon => {
           balloon.speed = getBalloonSpeed(balloonState.level);
         });
@@ -4867,12 +4899,17 @@
       setTimeout(() => ring.remove(), 460);
     }
 
-    function registerBalloonMiss(message) {
+    function registerBalloonMiss(message = null) {
+      if (!balloonState.active) return;
       balloonState.missed++;
+      balloonState.levelMisses++;
       balloonState.streak = 0;
       playSound('error');
       updateBalloonHud();
-      showToast(message, 'error');
+      if (message) showToast(message, 'error');
+      if (balloonState.levelMisses >= BALLOON_LEVEL_MISS_LIMIT) {
+        endBalloonGame('Level Failed');
+      }
     }
 
     function animateBalloons(now) {
@@ -4889,12 +4926,12 @@
         if (balloon.bottom > escapeY) {
           balloon.element.remove();
           balloonState.balloons.splice(i, 1);
-          balloonState.missed++;
-          playSound('error');
-          updateBalloonHud();
+          registerBalloonMiss();
+          if (!balloonState.active) break;
         }
       }
 
+      if (!balloonState.active) return;
       if (now >= balloonState.nextSpawnAt) {
         spawnBalloon();
         balloonState.nextSpawnAt = now + getBalloonSpawnDelay(balloonState.level);
@@ -4935,6 +4972,7 @@
       balloonState.active = false;
       balloonState.balloons.forEach(balloon => balloon.element.remove());
       balloonState.balloons = [];
+      const levelFailed = reason === 'Level Failed';
       const total = balloonState.popped + balloonState.missed;
       const acc = total === 0 ? 0 : Math.round((balloonState.popped / total) * 100);
       const elapsedSec = Math.max(0.5, 60 - balloonState.timeLeft);
@@ -4943,10 +4981,10 @@
       document.getElementById('balloon-arena').innerHTML = `
         <div class="absolute inset-0 flex items-center justify-center">
           <div class="text-center p-6 bg-white rounded-2xl border border-slate-200 shadow-sm">
-            <div class="text-3xl mb-1">🎈</div>
-            <h4 class="text-lg font-extrabold text-slate-900">Balloon Catch Complete!</h4>
+            <div class="text-3xl mb-1">${levelFailed ? '❌' : '🎈'}</div>
+            <h4 class="text-lg font-extrabold ${levelFailed ? 'text-rose-700' : 'text-slate-900'}">${levelFailed ? `Level ${balloonState.level} Failed!` : 'Balloon Catch Complete!'}</h4>
             <p class="text-sm text-slate-600 mt-1 font-mono">
-              Popped: ${balloonState.popped} • Missed: ${balloonState.missed} • Level: ${balloonState.level} • Accuracy: ${acc}%
+              ${levelFailed ? `You reached ${BALLOON_LEVEL_MISS_LIMIT} misses on Level ${balloonState.level}.` : `Popped: ${balloonState.popped} • Missed: ${balloonState.missed} • Level: ${balloonState.level} • Accuracy: ${acc}%`}
             </p>
             <button onclick="startBalloonGame()" class="mt-4 px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold">
               Play Again
