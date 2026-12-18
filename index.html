@@ -20,6 +20,13 @@
       window.gtag('event', eventName, params);
     }
   };
+
+  window.trackActivity = function(activityName, phase, params = {}) {
+    window.trackEvent(`activity_${phase}`, {
+      activity_name: activityName,
+      ...params
+    });
+  };
 </script>
 <head>
   <meta charset="UTF-8" />
@@ -1468,6 +1475,7 @@
 
     function setLanguage(lang) {
       currentLang = lang;
+      window.trackEvent('language_change', { language: lang });
       document.getElementById('lang-en-btn').className = lang === 'en'
         ? 'px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-white text-teal-700 shadow-2xs'
         : 'px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
@@ -1707,6 +1715,12 @@
       if (trainingLogs.length > 200) trainingLogs.pop();
       localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(trainingLogs));
       updateProfileUI();
+      window.trackActivity(moduleName, 'complete', {
+        activity_type: 'training',
+        accuracy: accuracyPct,
+        xp_earned: xpEarned,
+        speed_metric: speedMetric
+      });
     }
 
     function updateProfileUI() {
@@ -2305,6 +2319,7 @@
 
     function switchTab(tabName) {
       activeMainTab = tabName;
+      window.trackEvent('section_view', { section_name: tabName });
       stopAllArcadeLoops();
 
       ['arcade', 'typing', 'english', 'mouse'].forEach(t => {
@@ -2521,6 +2536,7 @@
 
     function selectArcadeGame(gameName) {
       activeArcadeGame = gameName;
+      window.trackEvent('game_select', { game_name: gameName });
       stopAllArcadeLoops();
 
       ['meddrop', 'defense', 'sprint'].forEach(g => {
@@ -2578,6 +2594,13 @@
     function openResultsModal(summary) {
       lastCompletedGameId = summary.gameId;
       lastResultsSummary = summary;
+      window.trackActivity(summary.gameTitle, 'complete', {
+        activity_type: 'game',
+        result: summary.reason,
+        level: summary.level,
+        score: summary.score,
+        accuracy: summary.accuracy
+      });
 
       const nicknameInput = document.getElementById('challenge-nickname');
       nicknameInput.value = challengeNickname;
@@ -2914,6 +2937,7 @@
 
     function startMedDrop() {
       stopAllArcadeLoops();
+      window.trackActivity('MedDrop', 'start', { activity_type: 'arcade' });
       commonPromptCount = 12;
       mdState = {
         running: true,
@@ -3289,6 +3313,7 @@
 
     function startDefenseGame() {
       stopAllArcadeLoops();
+      window.trackActivity('Point & Chart Defense', 'start', { activity_type: 'arcade' });
       commonPromptCount = 12;
       defState = {
         running: true,
@@ -3616,6 +3641,7 @@
 
     function startSprintRace() {
       stopAllArcadeLoops();
+      window.trackActivity('Ambulance Sprint', 'start', { activity_type: 'arcade' });
       commonPromptCount = 12;
       prepareSprintTrack();
       spState.running = true;
@@ -4012,6 +4038,10 @@
 
     function selectTypingLesson(idx) {
       typingState.lessonIdx = idx;
+      window.trackEvent('lesson_select', {
+        lesson_type: 'myanmar',
+        lesson_name: TYPING_LESSONS[idx].title
+      });
       document.querySelectorAll('.lesson-pill').forEach((el, i) => {
         el.className = i === idx
           ? 'lesson-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-600 text-white shadow-2xs transition'
@@ -4389,6 +4419,10 @@
 
     function selectEnglishLesson(idx) {
       enState.lessonIdx = idx;
+      window.trackEvent('lesson_select', {
+        lesson_type: 'english',
+        lesson_name: ENGLISH_LESSONS[idx].title
+      });
       document.querySelectorAll('.en-lesson-pill').forEach((el, i) => {
         el.className = i === idx
           ? 'en-lesson-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-600 text-white shadow-2xs transition'
@@ -4526,6 +4560,7 @@
        12. TAB 4: MOUSE PRECISION DRILLS
        ========================================================================= */
     function setMouseMode(mode) {
+      window.trackEvent('mouse_mode_select', { mode });
       ['precision', 'roster', 'triage', 'balloon'].forEach(m => {
         document.getElementById(`mouse-panel-${m}`).classList.add('hidden');
         document.getElementById(`mouse-tab-${m}`).className =
@@ -4545,6 +4580,7 @@
     let precState = { active: false, timeLeft: 30, hits: 0, misses: 0, reactionTimes: [], spawnTime: 0, interval: null };
 
     function startPrecisionDrill() {
+      window.trackActivity('Multi-Button Target Grid', 'start', { activity_type: 'mouse' });
       clearInterval(precState.interval);
       precState = { active: true, timeLeft: 30, hits: 0, misses: 0, reactionTimes: [], spawnTime: 0, interval: null };
       updatePrecisionHud();
@@ -4740,6 +4776,7 @@
     }
 
     function startBalloonGame() {
+      window.trackActivity('Balloon Catch', 'start', { activity_type: 'mouse' });
       clearBalloonTimers();
       balloonState = {
         active: true,
@@ -5070,6 +5107,7 @@
     let rosterState = { targets: [], currentIdx: 0, errors: 0, startTime: 0, timerInt: null };
 
     function initRosterDrill() {
+      window.trackActivity('25-Patient Roster Lookup', 'start', { activity_type: 'mouse' });
       clearInterval(rosterState.timerInt);
       const shuffled = [...SYNTHETIC_ROSTER].sort(() => Math.random() - 0.5);
       rosterState = {
@@ -5156,6 +5194,7 @@
     let triageState = { remaining: [], sorted: 0, errors: 0, binCounts: { urgent: 0, observation: 0, routine: 0 }, selectedCardId: null };
 
     function initTriageDrill() {
+      window.trackActivity('Triage Drag & Drop', 'start', { activity_type: 'mouse' });
       triageState = {
         remaining: [...TRIAGE_CASES].sort(() => Math.random() - 0.5),
         sorted: 0,
